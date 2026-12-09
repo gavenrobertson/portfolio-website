@@ -1,5 +1,6 @@
 // Uses px (not rem) because the classic site changes the root font size.
 $lime: #B4F25A;
+$ease: cubic-bezier(.22, 1, .36, 1);
 
 .site-portal {
     position: fixed;
@@ -13,31 +14,35 @@ $lime: #B4F25A;
     font-family: 'VT323', monospace;
 }
 
+// "Time machine" tag: only on hover or focus, so it never sits on top of the page.
 .site-portal__label {
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(11, 11, 13, 0.85);
-    border: 1px solid #3C3F47;
+    background: rgba(11, 11, 13, 0.88);
+    border: 1px solid $lime;
     color: $lime;
     font-size: 18px;
     line-height: 1;
     white-space: nowrap;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    opacity: 0.85;
-    transform: translateX(4px);
-    transition: opacity .2s, transform .2s, border-color .2s;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity .2s, transform .2s $ease;
 }
 
-.site-portal:hover .site-portal__label,
-.site-portal:focus-within .site-portal__label {
+.site-portal:not(.is-open):hover .site-portal__label,
+.site-portal:not(.is-open):focus-within .site-portal__label {
     opacity: 1;
     transform: translateX(0);
-    border-color: $lime;
 }
+
+.site-portal__dock { position: relative; }
 
 .site-portal__button {
     pointer-events: auto;
     position: relative;
+    z-index: 1;
+    display: block;
     width: 104px;
     height: 104px;
     margin: 0;
@@ -47,12 +52,16 @@ $lime: #B4F25A;
     background: transparent;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: transform .3s $ease;
 
     &:focus-visible {
         outline: 3px solid $lime;
         outline-offset: -6px;
     }
+    &:active { transform: scale(.94); }
 }
+
+.site-portal.is-open .site-portal__button { transform: scale(1.06); }
 
 .site-portal__canvas {
     display: block;
@@ -69,6 +78,173 @@ $lime: #B4F25A;
     box-shadow: 0 0 24px rgba(180, 242, 90, 0.55);
 }
 
+// ---------- the radial menu: versions fan out along an arc from the button's center
+
+.tm-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background:
+        radial-gradient(circle 760px at 100% 100%, rgba(5, 5, 7, .94), rgba(5, 5, 7, .88) 55%, rgba(5, 5, 7, 0)),
+        rgba(5, 5, 7, .3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+
+    &.is-open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+.tm-menu {
+    --c: 23px; // from an item's right edge to the center of its orb
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    transition: visibility 0s .45s;
+
+    .is-open & {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+}
+
+.tm-arc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+
+    > path {
+        fill: none;
+        stroke: rgba(180, 242, 90, .5);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        filter: drop-shadow(0 0 6px rgba(180, 242, 90, .6));
+        transition: stroke-dashoffset .4s ease;
+    }
+    .tm-ticks {
+        stroke: rgba(255, 255, 255, .3);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        opacity: 0;
+        transition: opacity .3s ease;
+    }
+    .is-open & > path { stroke-dashoffset: 0; transition-duration: .8s; }
+    .is-open & .tm-ticks { opacity: 1; transition-delay: .15s; }
+}
+
+.tm-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #FFFFFF;
+    font: inherit;
+    text-align: right;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    transform-origin: calc(100% - var(--c)) 50%;
+    transform: translate(-100%, -50%) translateX(var(--c)) scale(.2);
+    transition: transform .3s $ease, opacity .2s ease;
+
+    .is-open & {
+        opacity: 1;
+        transform: translate(var(--x), var(--y)) translate(-100%, -50%) translateX(var(--c));
+        transition: transform .6s $ease, opacity .3s ease;
+        transition-delay: calc(var(--i) * 55ms);
+    }
+
+    &:focus-visible { outline: 2px solid $lime; outline-offset: 4px; }
+}
+
+.tm-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding-left: 10px;
+    white-space: nowrap;
+}
+
+.tm-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 16px rgba(0, 0, 0, .9);
+    transition: transform .25s $ease;
+
+    .tm-item:hover &,
+    .tm-item:focus-visible & { transform: translateX(-4px); }
+}
+
+.tm-name {
+    font-family: 'Urbanist', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -.01em;
+    transition: color .2s ease;
+
+    .tm-item:hover &,
+    .tm-item:focus-visible & { color: $lime; }
+}
+
+.tm-blurb {
+    margin-top: 3px;
+    font-family: 'DM Mono', ui-monospace, monospace;
+    font-size: 12px;
+    color: #C2C2C2;
+    .is-here & { color: $lime; }
+}
+
+.tm-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ground);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px rgba(5, 5, 7, .85), 0 0 22px rgba(180, 242, 90, .2);
+    transition: transform .35s $ease, box-shadow .25s ease;
+
+    svg { width: 22px; height: 22px; }
+
+    .tm-item:hover &,
+    .tm-item:focus-visible & {
+        transform: scale(1.12);
+        box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px rgba(5, 5, 7, .85), 0 0 28px var(--accent);
+    }
+    .tm-item:active & { transform: scale(.96); }
+
+    // The version you're on wears a dashed ring.
+    .is-here &::after {
+        content: "";
+        position: absolute;
+        inset: -9px;
+        border-radius: 50%;
+        border: 1.5px dashed $lime;
+    }
+}
+
+// ---------- the warp: floods the screen in the destination's colors
+
 .site-portal__warp {
     position: fixed;
     inset: 0;
@@ -76,16 +252,27 @@ $lime: #B4F25A;
     pointer-events: none;
     clip-path: circle(0px at var(--warp-x, 100%) var(--warp-y, 100%));
     background:
-        radial-gradient(circle at var(--warp-x, 100%) var(--warp-y, 100%), #F4FFE0 0, $lime 6%, #2E8BA8 22%, #0E2A24 45%, #0B0B0D 75%);
+        radial-gradient(circle at var(--warp-x, 100%) var(--warp-y, 100%),
+            #FFFFFF 0, var(--warp-accent, $lime) 6%, var(--warp-second, #2E8BA8) 24%, var(--warp-ground, #0B0B0D) 72%);
 
     &[hidden] { display: none; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
     .site-portal__label { display: none; }
     .site-portal__button { width: 84px; height: 84px; }
+    .tm-menu { --c: 21px; }
+    .tm-row { gap: 10px; min-height: 44px; }
+    .tm-name { font-size: 16px; }
+    .tm-blurb { display: none; }
+    .is-here .tm-name::after { content: " · here"; color: $lime; font-weight: 500; }
+    .tm-orb { width: 42px; height: 42px; svg { width: 20px; height: 20px; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-item, .tm-item *, .tm-arc path, .tm-arc g, .tm-scrim, .site-portal__button { transition: none !important; }
 }
 
 @media print {
-    .site-portal { display: none; }
+    .site-portal, .tm-scrim { display: none; }
 }

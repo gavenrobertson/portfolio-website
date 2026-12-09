@@ -33,7 +33,9 @@ export const SITES = {
     },
     classic: {
         label: 'Classic site',
+        blurb: 'My original portfolio',
         theme: 'classic',
+        swatch: ['#0B0B0D', '#B4F25A', '#2E8BA8'],
         load: () => import('./sites/classic/ClassicSite'),
     },
 };
@@ -42,18 +44,14 @@ export const SITES = {
 // Any site can also be previewed with ?site=<key>, e.g. ?site=gavennet.
 export const PRIMARY_SITE = 'lit';
 
-// Designs visitors can swap between with the style button (bottom-left). Add 'gavennet' to offer it too.
-export const SCHEMES = ['lit', 'workstation', 'toybox'];
-
-// Where the portal in the bottom-right corner leads from any design.
-export const CLASSIC_SITE = 'classic';
+// Versions offered by the time machine (bottom-right), in the order they fan out. Add 'gavennet' to offer it too.
+export const TIME_MACHINE = ['lit', 'workstation', 'toybox', 'classic'];
 
 export const SITE_COMPONENTS = Object.fromEntries(
     Object.entries(SITES).map(([key, site]) => [key, lazy(site.load)])
 );
 
 const SITE_KEY = 'gaven-site';
-const SCHEME_KEY = 'gaven-scheme';
 
 function read(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -66,19 +64,13 @@ export function initialSite() {
     return stored && SITES[stored] ? stored : PRIMARY_SITE;
 }
 
-// The design the portal returns to from the classic site.
-export function lastScheme() {
-    const stored = read(SCHEME_KEY);
-    return stored && SITES[stored] && stored !== CLASSIC_SITE ? stored : PRIMARY_SITE;
-}
-
 // Remember where the visitor is, and drop any ?site= / #hash so a reload lands on
 // the site they're looking at, from the top.
 export function rememberSite(key) {
     try {
         if (key === PRIMARY_SITE) window.localStorage.removeItem(SITE_KEY);
         else window.localStorage.setItem(SITE_KEY, key);
-        if (key !== CLASSIC_SITE) window.localStorage.setItem(SCHEME_KEY, key);
+        window.localStorage.removeItem('gaven-scheme'); // left over from the old Style menu
     } catch (e) { /* storage unavailable */ }
     const url = new URL(window.location.href);
     url.searchParams.delete('site');

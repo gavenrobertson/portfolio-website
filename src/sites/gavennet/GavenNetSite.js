@@ -9,7 +9,7 @@ import { HISTORY } from "../workstation/content";
 import { createScene } from "./scene";
 
 // GavenNET Lab: the network-engineer take. Scroll to rack up a lab, then patch a VLAN in to load a project.
-// Not in the style menu right now; add 'gavennet' to SCHEMES in src/siteConfig.js (or visit ?site=gavennet).
+// Not in the time machine right now; add 'gavennet' to TIME_MACHINE in src/siteConfig.js (or visit ?site=gavennet).
 
 const MODELS_URL = `${process.env.PUBLIC_URL}/models/gavennet-models.json`;
 const HEADER_H = 72;

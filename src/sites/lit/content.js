@@ -18,25 +18,29 @@ const EXTRA = {
     'Dragon Warriors': {
         status: 'Live',
         problem: 'A guild needed one home for its members and an up-to-date roster.',
-        result: 'Members sign in with Battle.net and the roster keeps itself up to date.',
+        did: 'Built it end to end in Next.js and TypeScript on Cloudflare D1, with Battle.net sign-in and roster sync.',
+        result: 'Live at dragonwarriors.app. Members sign in once and the roster keeps itself current.',
         cta: 'Visit dragonwarriors.app', icons: ['nextdotjs', 'typescript', 'cloudflare'], frag: 'roster',
     },
     'LineWise': {
         status: 'Open source',
         problem: 'Drawing Cisco-style network diagrams usually means a paid tool or a browser tab.',
-        result: 'A free desktop app that draws, labels and exports diagrams fully offline.',
+        did: 'Designed and built a Tauri desktop app in React and TypeScript that draws, labels and exports diagrams.',
+        result: 'Free, open source and fully offline, with a download page anyone can use.',
         cta: 'Get LineWise', icons: ['tauri', 'react', 'typescript'], frag: 'router',
     },
     'Meal at a Glance': {
         status: 'Code on GitHub',
         problem: 'Planning a week of meals rarely tells you what the shopping will cost.',
+        did: 'A React front end and a Hono API that use the Claude API to plan meals and build the list.',
         result: 'Pick your meals and get one grocery list with an estimated total before you shop.',
         cta: 'See the code', icons: ['react', 'hono', 'claude'], frag: 'grocery',
     },
     'COB AI Chatbot': {
         status: 'Team of 11',
         problem: "Oregon State's College of Business wanted students to get answers without digging through pages.",
-        result: 'I built the chatbot front end and its design and style system in React, Vite and Tailwind.',
+        did: 'Built the chat interface and its design and style system in React, Vite and Tailwind.',
+        result: 'Shipped as one of 11 engineers on the team.',
         cta: 'See the code', icons: ['react', 'vite', 'tailwindcss'], frag: 'chat',
     },
 };
@@ -45,6 +49,7 @@ export const PROJECTS = projects.map((p) => ({
     ...p,
     status: '',
     problem: p.blurb,
+    did: '',
     result: '',
     cta: 'See the project',
     icons: [],
@@ -71,6 +76,14 @@ export const EXPERIENCE = [
     { when: '2024', role: 'Frontend Developer', where: 'Oregon State · COB chatbot, team of 11' },
     { when: '2023', role: 'Frontend Developer', where: 'Siten JSC · Hanoi, Vietnam' },
     { when: '2021 – 2025', role: 'IT Support', where: 'Oregon State · 45,000+ students and staff' },
+];
+
+// The short facts strip under the hero.
+export const FACTS = [
+    ['Now', 'Software Engineer, BESPIN'],
+    ['Studio', 'Webfoot Software Studio'],
+    ['Studying', 'M.S. Computer Science, ASU'],
+    ['Clearance', 'TS/SCI · CJIS certified'],
 ];
 
 export const EDUCATION = [

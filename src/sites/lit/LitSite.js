@@ -4,7 +4,7 @@ import { useActiveSection } from "../shared/ux";
 import PointerLight from "./PointerLight";
 import { ICONS } from "./icons";
 import {
-    EMAIL, GITHUB, LINKEDIN, NAV, PROJECTS, CLIENTS, STATEMENT, KEYS, HOW, EXPERIENCE, EDUCATION, TOOLS,
+    EMAIL, GITHUB, LINKEDIN, NAV, PROJECTS, CLIENTS, STATEMENT, KEYS, HOW, EXPERIENCE, EDUCATION, TOOLS, FACTS,
 } from "./content";
 import "./lit.scss";
 
@@ -131,14 +131,18 @@ function Hero() {
         <section id="top" className="lit-hero">
             <div className="lit-wrap lit-split">
                 <div data-enter>
-                    <p className="lit-mono lit-kicker">Montgomery, Alabama · Software engineer at BESPIN</p>
+                    <p className="lit-mono lit-kicker"><span className="lit-live" aria-hidden="true" />Software engineer · Montgomery, Alabama</p>
                     <h1 className="lit-disp lit-h1">Software engineer who ships <span className="lit-glow">web apps</span> and desktop tools end to end</h1>
                     <p className="lit-lede">I'm Gaven Robertson. I take software from the first sketch to production: front ends people enjoy using, offline-first desktop apps, and websites for small businesses through my studio, Webfoot.</p>
                     <div className="lit-actions">
                         <a className="lit-btn lit-btn--solid" href="#projects">See selected work</a>
                         <a className="lit-textlink lit-ul" href={`mailto:${EMAIL}`}>or email me</a>
                     </div>
-                    <p className="lit-mono lit-fact">B.S. Computer Science, Oregon State, 2024 · M.S. at Arizona State, in progress</p>
+                    <dl className="lit-facts">
+                        {FACTS.map(([k, v]) => (
+                            <div key={k}><dt className="lit-mono">{k}</dt><dd>{v}</dd></div>
+                        ))}
+                    </dl>
                 </div>
                 <div data-enter>
                     <LineWiseFrame />
@@ -209,13 +213,14 @@ function Projects() {
                 <h2 className="lit-disp lit-h2">Selected work</h2>
                 <p className="lit-lead">Four builds, each starting from a real problem: a live guild site, an offline desktop app, an AI meal planner and a university chatbot I worked on with a team of 11.</p>
                 <div className="lit-cards">
-                    {PROJECTS.map((p) => (
+                    {PROJECTS.map((p, i) => (
                         <a key={p.name} className="lit-card" href={p.url} target="_blank" rel="noreferrer">
                             {p.frag && <Fragment kind={p.frag} />}
                             <div className="lit-card-body">
-                                <div className="lit-card-head"><h3>{p.name}</h3><span className="lit-mono lit-muted">{p.status ? `${p.status} · ` : ''}{p.year}</span></div>
+                                <div className="lit-card-head"><h3><span className="lit-mono lit-num" aria-hidden="true">0{i + 1}</span>{p.name}</h3><span className="lit-mono lit-muted">{p.status ? `${p.status} · ` : ''}{p.year}</span></div>
                                 <dl className="lit-pr">
                                     <div><dt className="lit-mono">Problem</dt><dd>{p.problem}</dd></div>
+                                    {p.did && <div><dt className="lit-mono">Built</dt><dd>{p.did}</dd></div>}
                                     {p.result && <div><dt className="lit-mono lit-accent">Result</dt><dd>{p.result}</dd></div>}
                                 </dl>
                                 <div className="lit-card-foot">
@@ -377,14 +382,33 @@ function useMontgomeryTime() {
 
 function Contact() {
     const time = useMontgomeryTime();
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (!copied) return undefined;
+        const id = setTimeout(() => setCopied(false), 2000);
+        return () => clearTimeout(id);
+    }, [copied]);
+    const copy = () => {
+        const done = () => setCopied(true);
+        try {
+            navigator.clipboard.writeText(EMAIL).then(done, () => {});
+        } catch (e) { /* no clipboard: the address is right there to select */ }
+    };
     return (
         <section id="contact" className="lit-screen lit-ruled lit-contact">
             <div className="lit-wrap">
                 <h2 className="lit-disp lit-h-close">Email me about a job or a <span className="lit-glow">website</span></h2>
                 <a className="lit-mail lit-ul" href={`mailto:${EMAIL}`}>{EMAIL}</a>
                 {time && <p className="lit-mono lit-muted lit-time">It's {time} in Montgomery right now.</p>}
+                <p className="lit-sr" role="status">{copied ? 'Email address copied' : ''}</p>
                 <div className="lit-actions">
                     <a className="lit-btn lit-btn--solid" href={`mailto:${EMAIL}`}>Email me</a>
+                    <button type="button" className={`lit-btn lit-btn--ghost${copied ? ' is-done' : ''}`} onClick={copy}>
+                        <svg className="lit-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            {copied ? <path d="M5 12.5 10 17 19 7" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></>}
+                        </svg>
+                        {copied ? 'Copied' : 'Copy email'}
+                    </button>
                     <a className="lit-btn lit-btn--ghost" href={GITHUB} target="_blank" rel="noreferrer"><BrandIcon name="github" decorative />See my GitHub</a>
                     <a className="lit-btn lit-btn--ghost" href={LINKEDIN} target="_blank" rel="noreferrer">See my LinkedIn</a>
                 </div>
