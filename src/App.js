@@ -1,6 +1,4 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useState } from "react";
-import { Analytics } from "@vercel/analytics/react"
-import { SpeedInsights } from "@vercel/speed-insights/react"
 import { SITES, SITE_COMPONENTS, SCHEMES, CLASSIC_SITE, initialSite, lastScheme, rememberSite } from "./siteConfig";
 import DesignSwitcher from "./switcher/DesignSwitcher";
 import "./app.scss";
@@ -31,8 +29,6 @@ function App() {
 
     return (
         <>
-            <SpeedInsights/>
-            <Analytics/>
             <Suspense fallback={<div className={`site-loading site-loading--${SITES[site].theme}`}/>}>
                 <Site/>
             </Suspense>
