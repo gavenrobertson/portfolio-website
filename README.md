@@ -13,6 +13,7 @@ Every version of the site lives in `src/sites/` and is code-split, so visitors o
 | `classic`  | The original site                                                  | `src/sites/classic`   |
 
 - **Default design**: `PRIMARY_SITE` in `src/siteConfig.js`.
+- **Lit backgrounds** (`src/sites/lit/backdrop/`): six animated backgrounds (ASCII jellyfish, duck pond and contours; dot grid, network and circuit) drawn on one canvas, picked from the bottom-left button and remembered per visitor. The default is `DEFAULT_BACKGROUND` in `backgrounds.js`.
 - **Preview any version** with `?site=<key>`, e.g. `/?site=gavennet`.
 - **Time machine** (bottom-right, `src/portal/`): a three.js portal. Clicking it fans out a radial menu of the versions listed in `TIME_MACHINE`; picking one floods the screen in that version's colors and swaps to it. The choice is remembered in `localStorage`.
 - Both retro designs share their UI pieces and styles in `src/sites/retro/` (edit projects in `src/sites/retro/projects.js`). Their Blender models are in `public/models/`. Shared copy (build steps, skills, experience) lives in `src/sites/workstation/content.js`.

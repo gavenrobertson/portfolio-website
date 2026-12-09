@@ -9,8 +9,11 @@ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 // One full-window canvas over the page: a lime light trail behind the mouse, a ring on every
 // click, and yellow ripples when the click lands in the Webfoot pond ([data-pond]).
 // It ignores the pointer (pointer-events: none) and draws only while something is moving.
-export default function PointerLight() {
+// With `quiet` on (a background is running and reacts to the mouse itself), only the pond ripples remain.
+export default function PointerLight({ quiet = false }) {
     const canvasRef = useRef(null);
+    const quietRef = useRef(quiet);
+    quietRef.current = quiet;
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -105,7 +108,7 @@ export default function PointerLight() {
         const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
 
         const onMove = (e) => {
-            if (e.pointerType !== 'mouse') return;
+            if (e.pointerType !== 'mouse' || quietRef.current) { head = null; return; }
             head = { x: e.clientX, y: e.clientY };
             pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
             if (pts.length > 40) pts = pts.slice(-40);
@@ -114,6 +117,7 @@ export default function PointerLight() {
         const onDown = (e) => {
             if (e.button !== 0) return;
             const pond = !!(e.target && e.target.closest && e.target.closest('[data-pond]'));
+            if (quietRef.current && !pond) return;
             bursts.push({ x: e.clientX, y: e.clientY, t: performance.now(), pond });
             if (bursts.length > 12) bursts = bursts.slice(-12);
             kick();

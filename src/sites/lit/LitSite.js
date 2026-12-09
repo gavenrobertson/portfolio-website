@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../shared/motion";
 import { useActiveSection } from "../shared/ux";
 import PointerLight from "./PointerLight";
+import Backdrop from "./backdrop/Backdrop";
+import BackdropPicker from "./backdrop/BackdropPicker";
+import { savedBackground, saveBackground } from "./backdrop/backgrounds";
 import { ICONS } from "./icons";
 import {
     EMAIL, GITHUB, LINKEDIN, NAV, PROJECTS, CLIENTS, STATEMENT, KEYS, HOW, EXPERIENCE, EDUCATION, TOOLS, FACTS,
@@ -453,10 +456,17 @@ function useLitCards(rootRef) {
 export default function LitSite() {
     const rootRef = useRef(null);
     const active = useActiveSection(['top', ...NAV.map((n) => n.id)]);
+    const [background, setBackground] = useState(savedBackground);
     useLitCards(rootRef);
+
+    const chooseBackground = (key) => {
+        setBackground(key);
+        saveBackground(key);
+    };
 
     return (
         <div className="lit-site" ref={rootRef}>
+            {background !== 'off' && <Backdrop effect={background} />}
             <a className="lit-skip" href="#lit-main">Skip to content</a>
             <Nav active={active} />
             <main id="lit-main">
@@ -478,7 +488,8 @@ export default function LitSite() {
                     </span>
                 </div>
             </footer>
-            <PointerLight />
+            <PointerLight quiet={background !== 'off'} />
+            <BackdropPicker value={background} onChange={chooseBackground} />
         </div>
     );
 }
