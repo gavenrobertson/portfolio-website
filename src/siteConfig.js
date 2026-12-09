@@ -7,7 +7,7 @@ export const SITES = {
         label: 'Dawn',
         blurb: 'Mountains at first light',
         theme: 'dawn',
-        swatch: ['#090C18', '#FFC887', '#F2A08F'],
+        swatch: ['#090C18', '#F5BCAA', '#FFC887'],
         load: () => import('./sites/dawn/DawnSite'),
     },
     lit: {

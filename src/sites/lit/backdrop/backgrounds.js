@@ -10,7 +10,7 @@ export const BACKGROUNDS = [
 ];
 
 // Each design remembers its own pick; this is what a first visit gets.
-export const DEFAULT_BACKGROUND = { lit: 'jellyfish', dawn: 'contours' };
+export const DEFAULT_BACKGROUND = { lit: 'jellyfish' };
 const keyFor = (variant) => `${variant}-background`;
 const fallback = (variant) => DEFAULT_BACKGROUND[variant] || 'jellyfish';
 
