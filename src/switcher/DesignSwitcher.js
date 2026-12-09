@@ -28,7 +28,7 @@ function LoadingScreen({ siteKey, phase }) {
         );
     }
     return (
-        <div className={`ds-loader ds-loader--studio is-${phase}`} role="status" aria-live="polite">
+        <div className={`ds-loader ds-loader--studio${site.theme === 'lit' ? ' ds-loader--lit' : ''} is-${phase}`} role="status" aria-live="polite">
             <div className="ds-studio-mark" aria-hidden="true">
                 <span className="ds-studio-ring" />
                 <span className="ds-studio-logo">GR</span>

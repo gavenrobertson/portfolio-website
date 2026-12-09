@@ -6,8 +6,9 @@ Every version of the site lives in `src/sites/` and is code-split, so visitors o
 
 | Key        | What it is                                                        | Folder                 |
 |------------|-------------------------------------------------------------------|------------------------|
-| `workstation` | **Workstation** (default): scroll to build a PC in 3D, load projects from CDs | `src/sites/workstation` |
-| `toybox`   | **Toybox**: the same story as chunky cartoon toys (SVG, no three.js) | `src/sites/toybox`    |
+| `lit`      | **Lit** (default): dark and clean, pale-lime glow, cursor light trail, Webfoot section | `src/sites/lit` |
+| `workstation` | **Workstation**: scroll to build a PC in 3D, load projects from CDs | `src/sites/workstation` |
+| `toybox`   | **Cartoon**: the same story as chunky cartoon toys (SVG, no three.js) | `src/sites/toybox`    |
 | `gavennet` | **GavenNET Lab**: network-engineer take, rack a lab and patch VLANs | `src/sites/gavennet`  |
 | `classic`  | The original site                                                  | `src/sites/classic`   |
 

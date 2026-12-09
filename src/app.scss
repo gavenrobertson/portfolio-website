@@ -22,3 +22,9 @@ html[data-site='toybox'] body,
     margin: 0;
     background: #CFEFFF;
 }
+
+html[data-site='lit'] body,
+.site-loading--lit {
+    margin: 0;
+    background: #0F0F0F;
+}

@@ -124,6 +124,38 @@ html[data-theme='light'] .ds-root--retro .ds-button {
     font-weight: 800;
 }
 
+// Lit: a dark pill with a pale-lime glow, Urbanist type.
+.ds-root--lit {
+    font-family: 'Urbanist', system-ui, sans-serif;
+    .ds-button {
+        background: rgba(26, 26, 26, .88);
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, .16);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+        &:hover { border-color: #DAFA9C; box-shadow: 0 0 18px rgba(218, 250, 156, .3); transform: translateY(-1px); }
+        &:active { transform: translateY(1px); }
+        &:focus-visible { outline-color: #DAFA9C; }
+    }
+    .ds-menu {
+        background: #141414;
+        color: #FFFFFF;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+    }
+    .ds-menu-title { color: #9A9A9A; font-family: 'DM Mono', ui-monospace, monospace; font-weight: 500; }
+    .ds-option {
+        border-width: 1px;
+        &:hover, &:focus-visible { background: #1F1F1F; border-color: rgba(255, 255, 255, .16); }
+        &.is-active { background: #1A1A1A; border-color: rgba(255, 255, 255, .09); }
+    }
+    .ds-option-name { font-weight: 700; }
+    .ds-option-blurb { color: #9A9A9A; }
+    .ds-swatch { border: 1px solid rgba(255, 255, 255, .16); }
+    .ds-option-tag { background: #DAFA9C; color: #0F0F0F; border: 0; }
+}
+
 // On Workstation the menu matches its flat surfaces instead of Toybox's chunky ones.
 .ds-root--retro {
     .ds-menu {
@@ -263,6 +295,16 @@ html[data-theme='light'] .ds-root--retro {
     background: rgba(255, 255, 255, .08);
     overflow: hidden;
     span { display: block; height: 100%; background: $lime; animation: ds-fill 1.3s cubic-bezier(.4, 0, .2, 1) both; }
+}
+
+// Lit: the same loader on its own black, with the pale-lime glow.
+.ds-loader--lit {
+    background: #0F0F0F;
+    font-family: 'Urbanist', system-ui, sans-serif;
+    .ds-studio-ring { border-top-color: #DAFA9C; box-shadow: 0 0 24px rgba(218, 250, 156, .25); }
+    .ds-studio-logo { background: #DAFA9C; color: #0F0F0F; box-shadow: 0 0 22px rgba(218, 250, 156, .5); }
+    .ds-studio-title { color: #9A9A9A; }
+    .ds-studio-bar span { background: #DAFA9C; box-shadow: 0 0 10px rgba(218, 250, 156, .7); }
 }
 
 @media (max-width: 560px) {

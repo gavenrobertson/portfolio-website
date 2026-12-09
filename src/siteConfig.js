@@ -3,6 +3,13 @@ import { lazy } from "react";
 // Every version of the site lives under src/sites/. Each one is code-split, so
 // visitors only download the site they are looking at.
 export const SITES = {
+    lit: {
+        label: 'Lit',
+        blurb: 'Dark, clean, lime glow',
+        theme: 'lit',
+        swatch: ['#0F0F0F', '#DAFA9C', '#FFE45E'],
+        load: () => import('./sites/lit/LitSite'),
+    },
     workstation: {
         label: 'Workstation',
         blurb: 'Build a PC in 3D',
@@ -33,10 +40,10 @@ export const SITES = {
 
 // The design visitors land on the first time.
 // Any site can also be previewed with ?site=<key>, e.g. ?site=gavennet.
-export const PRIMARY_SITE = 'workstation';
+export const PRIMARY_SITE = 'lit';
 
 // Designs visitors can swap between with the style button (bottom-left). Add 'gavennet' to offer it too.
-export const SCHEMES = ['workstation', 'toybox'];
+export const SCHEMES = ['lit', 'workstation', 'toybox'];
 
 // Where the portal in the bottom-right corner leads from any design.
 export const CLASSIC_SITE = 'classic';
