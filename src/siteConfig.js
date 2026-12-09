@@ -3,6 +3,13 @@ import { lazy } from "react";
 // Every version of the site lives under src/sites/. Each one is code-split, so
 // visitors only download the site they are looking at.
 export const SITES = {
+    dawn: {
+        label: 'Dawn',
+        blurb: 'Mountains at first light',
+        theme: 'dawn',
+        swatch: ['#090C18', '#FFC887', '#F2A08F'],
+        load: () => import('./sites/dawn/DawnSite'),
+    },
     lit: {
         label: 'Lit',
         blurb: 'Dark, clean, lime glow',
@@ -42,10 +49,10 @@ export const SITES = {
 
 // The design visitors land on the first time.
 // Any site can also be previewed with ?site=<key>, e.g. ?site=gavennet.
-export const PRIMARY_SITE = 'lit';
+export const PRIMARY_SITE = 'dawn';
 
 // Versions offered by the time machine (bottom-right), in the order they fan out. Add 'gavennet' to offer it too.
-export const TIME_MACHINE = ['lit', 'workstation', 'toybox', 'classic'];
+export const TIME_MACHINE = ['dawn', 'lit', 'workstation', 'toybox', 'classic'];
 
 export const SITE_COMPONENTS = Object.fromEntries(
     Object.entries(SITES).map(([key, site]) => [key, lazy(site.load)])

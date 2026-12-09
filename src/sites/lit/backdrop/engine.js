@@ -7,9 +7,9 @@ const FONT = '13px "DM Mono", ui-monospace, monospace';
 const LINE = 15;
 const RAMP = ' .:-=+*#%@';
 // lime, pale mint, duck yellow, bill orange, water grey
-const TINTS = ['218,250,156', '226,255,240', '255,228,94', '255,138,61', '170,192,198'];
+export const TINTS = ['218,250,156', '226,255,240', '255,228,94', '255,138,61', '170,192,198'];
 export const VECTOR = { dots: 1, network: 1, circuit: 1 };
-const LIME = '218,250,156';
+export const LIME = '218,250,156';
 const DUCK_BODY = 'M6 30 C10 34 14 35 20 35 L40 35 C50 35 56 40 56 46 C56 53 49 57 40 57 L22 57 C13 57 7 51 7 42 C7 37 6 33 6 30 Z';
 const DUCK_BILL = 'M50 21.5 C56 20.5 61.5 22.5 61.5 25.5 C61.5 28.5 56 29.5 50 28.5 Z';
 const DUCK_WING = 'M22 43 C28 47 36 47 42 42';
@@ -29,8 +29,11 @@ function noise(x, y) {
 function fbm(x, y) { return noise(x, y) * 0.57 + noise(x * 2.03, y * 2.03) * 0.29 + noise(x * 4.1, y * 4.1) * 0.14; }
 
 export default class Backdrop {
-  constructor(canvas, { effect = 'jellyfish', strength = 1, still = false } = {}) {
+  // tints: five 'r,g,b' strings for accent, highlight, duck, bill and water; lime: the line-art color.
+  constructor(canvas, { effect = 'jellyfish', strength = 1, still = false, tints = TINTS, lime = LIME } = {}) {
     this.can = canvas;
+    this.tints = tints;
+    this.lime = lime;
     this.effect = effect;
     this.strength = strength;
     this.still = still;
@@ -141,12 +144,12 @@ export default class Backdrop {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (const tr of this.traces) {
-      g.strokeStyle = 'rgba(' + LIME + ',.1)'; g.lineWidth = 1.5;
+      g.strokeStyle = 'rgba(' + this.lime + ',.1)'; g.lineWidth = 1.5;
       g.beginPath(); tr.pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
       const [sx, sy] = tr.pts[0], [ex, ey] = tr.pts[tr.pts.length - 1];
-      g.strokeStyle = 'rgba(' + LIME + ',.18)';
+      g.strokeStyle = 'rgba(' + this.lime + ',.18)';
       g.beginPath(); g.arc(sx, sy, 4.5, 0, 6.283); g.stroke();
-      g.fillStyle = 'rgba(' + LIME + ',.18)';
+      g.fillStyle = 'rgba(' + this.lime + ',.18)';
       g.beginPath(); g.arc(ex, ey, 3, 0, 6.283); g.fill();
     }
     this.board = off;
@@ -179,7 +182,7 @@ export default class Backdrop {
         const age = t - g.t0, dd = Math.abs(Math.hypot(x - g.x, y - g.y) - age * 280);
         if (dd < 34) { const q = (1 - dd / 34) * (1 - age / 2.4); a += 0.7 * q; r += 1.5 * q; }
       }
-      ctx.fillStyle = 'rgba(' + LIME + ',' + Math.min(1, a).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + this.lime + ',' + Math.min(1, a).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
     }
     ctx.lineCap = 'round';
@@ -196,11 +199,11 @@ export default class Backdrop {
       if (p.x < -S || p.y < -S || p.x > W + S || p.y > H + S) { this.gp[k] = this.newGp(); continue; }
       const pts = p.trail.concat([[p.x, p.y]]);
       for (let i = 1; i < pts.length; i++) {
-        ctx.strokeStyle = 'rgba(' + LIME + ',' + (0.75 * i / pts.length).toFixed(3) + ')'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(' + this.lime + ',' + (0.75 * i / pts.length).toFixed(3) + ')'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(' + LIME + ',.2)'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(' + LIME + ',1)'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(' + this.lime + ',.2)'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(' + this.lime + ',1)'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
     }
   }
 
@@ -227,7 +230,7 @@ export default class Backdrop {
         const d = Math.hypot(nodes[i].x - mx, nodes[i].y - my);
         if (d < REACH) {
           lit.add(i);
-          ctx.strokeStyle = 'rgba(' + LIME + ',' + (0.55 * (1 - d / REACH)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + this.lime + ',' + (0.55 * (1 - d / REACH)).toFixed(3) + ')';
           ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(nodes[i].x, nodes[i].y); ctx.stroke();
         }
       }
@@ -250,15 +253,15 @@ export default class Backdrop {
         return true;
       }
       const x = A.x + (B.x - A.x) * p.u, y = A.y + (B.y - A.y) * p.u;
-      ctx.fillStyle = 'rgba(' + LIME + ',.22)'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(' + LIME + ',1)'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(' + this.lime + ',.22)'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(' + this.lime + ',1)'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill();
       return true;
     });
     if (this.packets.length > 40) this.packets.splice(0, this.packets.length - 40);
     this.nb = nb;
     for (let i = 0; i < nodes.length; i++) {
       const on = lit.has(i);
-      ctx.fillStyle = on ? 'rgba(' + LIME + ',.95)' : 'rgba(255,255,255,.35)';
+      ctx.fillStyle = on ? 'rgba(' + this.lime + ',.95)' : 'rgba(255,255,255,.35)';
       ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, on ? 2.8 : 1.6, 0, 6.283); ctx.fill();
     }
     this.drawVecRings(t, 260, 2);
@@ -280,17 +283,17 @@ export default class Backdrop {
       }
       tr.lit += ((near ? 1 : 0) - tr.lit) * Math.min(1, dt * 6);
       if (tr.lit > 0.02) {
-        ctx.strokeStyle = 'rgba(' + LIME + ',' + (0.45 * tr.lit).toFixed(3) + ')'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(' + this.lime + ',' + (0.45 * tr.lit).toFixed(3) + ')'; ctx.lineWidth = 1.5;
         this.sub(ctx, tr, 0, tr.len);
         const [ex, ey] = tr.pts[tr.pts.length - 1];
-        ctx.fillStyle = 'rgba(' + LIME + ',' + (0.8 * tr.lit).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + this.lime + ',' + (0.8 * tr.lit).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, 6.283); ctx.fill();
       }
       tr.pulses = tr.pulses.map((s) => s + tr.speed * dt * (1 + tr.lit)).filter((s) => s - 80 < tr.len);
       if (!tr.pulses.length) tr.pulses.push(-Math.random() * tr.len);
       for (const s of tr.pulses) {
-        ctx.strokeStyle = 'rgba(' + LIME + ',.16)'; ctx.lineWidth = 6; this.sub(ctx, tr, s - 70, s);
-        ctx.strokeStyle = 'rgba(' + LIME + ',.9)'; ctx.lineWidth = 1.8; this.sub(ctx, tr, s - 40, s);
+        ctx.strokeStyle = 'rgba(' + this.lime + ',.16)'; ctx.lineWidth = 6; this.sub(ctx, tr, s - 70, s);
+        ctx.strokeStyle = 'rgba(' + this.lime + ',.9)'; ctx.lineWidth = 1.8; this.sub(ctx, tr, s - 40, s);
       }
     }
     this.drawVecRings(t, 300, 1.6);
@@ -301,7 +304,7 @@ export default class Backdrop {
     this.rings = this.rings.filter((g) => t - g.t0 < life);
     for (const g of this.rings) {
       const age = t - g.t0;
-      ctx.strokeStyle = 'rgba(' + LIME + ',' + (0.6 * (1 - age / life)).toFixed(3) + ')'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(' + this.lime + ',' + (0.6 * (1 - age / life)).toFixed(3) + ')'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(g.x, g.y, age * speed, 0, 6.283); ctx.stroke();
     }
   }
@@ -548,7 +551,7 @@ export default class Backdrop {
       const list = buckets[b];
       if (!list.length) continue;
       const lvl = b % 10, a = Math.min(1, (0.1 + 0.9 * (lvl + 0.5) / 10) * k);
-      ctx.fillStyle = 'rgba(' + TINTS[(b / 10) | 0] + ',' + a.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + this.tints[(b / 10) | 0] + ',' + a.toFixed(3) + ')';
       for (const i of list) { const c = i % cols, r = (i / cols) | 0; ctx.fillText(chr[i], c * cw, r * LINE); }
     }
   }

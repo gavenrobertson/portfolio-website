@@ -1,0 +1,118 @@
+// Dawn: navy night, dawn pink and first-light gold, taken from the alpine dawn piece.
+$nav-h: 72px;
+$ground: #090C18;
+
+.lit-site.lit-site--dawn {
+    --bg: #090C18;
+    --bg-rgb: 9, 12, 24;
+    --surface: #10162E;
+    --panel: #0E1430;
+    --panel-2: #121A38;
+    --panel-3: #151D40;
+    --ink: #FDFAF6;
+    --soft: #C6C3D8;
+    --muted: #9EAAD3;
+    --dim: #2B3866;
+    --accent: #FFC887;
+    --accent-rgb: 255, 200, 135;
+    --accent-ink: #090C18;
+    --line: rgba(190, 198, 226, .12);
+
+    .lit-glow {
+        color: #FFC887;
+        background: linear-gradient(90deg, #F2A08F, #FFC887 70%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: none;
+        filter: drop-shadow(0 0 18px rgba(242, 160, 143, .35));
+    }
+    .lit-mark { background: linear-gradient(135deg, #F2A08F, #FFC887); }
+    .lit-w.is-key.is-on { color: #F2A08F; }
+}
+
+// ---------- hero: the whole scene runs across the top, the copy sits in the lake
+.dawn-hero {
+    // As tall as the whole piece when the screen allows, short enough that the
+    // headline and intro still land above the fold.
+    --band: min(50vw, max(520px, calc((100svh - 400px) * 1.72)));
+    --ax: 0.5;
+    position: relative;
+    overflow: hidden;
+    background: $ground;
+}
+.dawn-scene {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--band);
+    container-type: size;
+    overflow: hidden;
+    // Darken the lake under the copy and fade the scene into the page.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(9, 12, 24, 0) 52%, rgba(9, 12, 24, .62) 70%, $ground 100%);
+    }
+}
+.dawn-canvas { position: absolute; display: block; max-width: none; }
+.dawn-hero-in {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 48px;
+    padding-block: calc(var(--band) * .58) 72px;
+}
+// A caption in the sky, across from the credit.
+.dawn-kicker, .dawn-credit {
+    position: absolute;
+    top: 20px;
+    text-shadow: 0 1px 8px $ground, 0 0 2px $ground;
+}
+.dawn-kicker {
+    left: clamp(20px, 5.6vw, 80px);
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+}
+// Headline across, then the intro with its buttons beside it, so the buttons sit
+// clear of the background picker in the corner.
+.dawn-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) auto;
+    column-gap: 56px;
+    align-items: end;
+    max-width: 1080px;
+    > .lit-h1 { grid-column: 1 / -1; }
+    > .lit-actions { margin: 0 0 4px; flex-wrap: nowrap; }
+}
+.dawn-copy .lit-h1 {
+    max-width: 16em;
+    font-size: clamp(38px, 4.4vw, 68px);
+    text-shadow: 0 2px 24px rgba(9, 12, 24, .8);
+}
+.dawn-copy .lit-lede { max-width: 620px; color: #D9D4E6; }
+.dawn-facts { max-width: 820px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+.dawn-credit {
+    right: clamp(20px, 5.6vw, 80px);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+    color: rgba(222, 226, 240, .7);
+    &:hover { color: #FFF1E0; }
+}
+
+@media (max-width: 900px) {
+    .dawn-copy { display: block; }
+    .dawn-copy > .lit-actions { margin-top: 32px; flex-wrap: wrap; }
+    .dawn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    // Too narrow for the whole piece: crop in on the near peaks and the sun.
+    .dawn-hero { --band: 46svh; --ax: 0.64; }
+    .dawn-hero-in { padding-block: calc(var(--band) * .58) 56px; gap: 40px; }
+    .dawn-kicker { position: static; min-height: 0; margin-bottom: -16px; }
+}

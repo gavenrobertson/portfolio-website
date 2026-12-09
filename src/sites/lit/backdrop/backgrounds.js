@@ -9,20 +9,22 @@ export const BACKGROUNDS = [
     { key: 'off', group: null, label: 'Off', hint: 'Plain background' },
 ];
 
-export const DEFAULT_BACKGROUND = 'jellyfish';
-const KEY = 'lit-background';
+// Each design remembers its own pick; this is what a first visit gets.
+export const DEFAULT_BACKGROUND = { lit: 'jellyfish', dawn: 'contours' };
+const keyFor = (variant) => `${variant}-background`;
+const fallback = (variant) => DEFAULT_BACKGROUND[variant] || 'jellyfish';
 
-export function savedBackground() {
+export function savedBackground(variant) {
     try {
-        const v = window.localStorage.getItem(KEY);
+        const v = window.localStorage.getItem(keyFor(variant));
         if (v && BACKGROUNDS.some((b) => b.key === v)) return v;
     } catch (e) { /* storage unavailable */ }
-    return DEFAULT_BACKGROUND;
+    return fallback(variant);
 }
 
-export function saveBackground(key) {
+export function saveBackground(variant, key) {
     try {
-        if (key === DEFAULT_BACKGROUND) window.localStorage.removeItem(KEY);
-        else window.localStorage.setItem(KEY, key);
+        if (key === fallback(variant)) window.localStorage.removeItem(keyFor(variant));
+        else window.localStorage.setItem(keyFor(variant), key);
     } catch (e) { /* storage unavailable */ }
 }

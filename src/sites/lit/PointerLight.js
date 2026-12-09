@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "../shared/motion";
 
 const TRAIL_MS = 420;
-const ACCENT = [218, 250, 156];
+const LIME = [218, 250, 156];
 const DUCK = [255, 228, 94];
 const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 
@@ -10,12 +10,13 @@ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 // click, and yellow ripples when the click lands in the Webfoot pond ([data-pond]).
 // It ignores the pointer (pointer-events: none) and draws only while something is moving.
 // With `quiet` on (a background is running and reacts to the mouse itself), only the pond ripples remain.
-export default function PointerLight({ quiet = false }) {
+export default function PointerLight({ quiet = false, accent = LIME }) {
     const canvasRef = useRef(null);
     const quietRef = useRef(quiet);
     quietRef.current = quiet;
 
     useEffect(() => {
+        const ACCENT = accent;
         const canvas = canvasRef.current;
         if (!canvas || prefersReducedMotion()) return undefined;
         const ctx = canvas.getContext('2d');
@@ -138,6 +139,8 @@ export default function PointerLight({ quiet = false }) {
             document.removeEventListener('pointerout', onLeave);
             cancelAnimationFrame(raf);
         };
+        // The color is fixed for a design, so the canvas is set up once.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return <canvas ref={canvasRef} className="lit-fx" aria-hidden="true" />;

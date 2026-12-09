@@ -1,21 +1,37 @@
 // Lit: dark, clean, one pale-lime accent with a soft glow. Webfoot gets its own warm night ground.
 // Type: Urbanist (display and text) + DM Mono (labels). Everything is scoped to .lit-site.
 
-$bg: #0F0F0F;
-$surface: #1A1A1A;
-$ink: #FFFFFF;
-$muted: #9A9A9A;
-$accent: #DAFA9C;
-$accent-ink: #0F0F0F;
-$line: rgba(255, 255, 255, .09);
+// Colors are CSS variables so a design can repaint the whole page (see .lit-site--dawn).
+$bg: var(--bg);
+$surface: var(--surface);
+$ink: var(--ink);
+$muted: var(--muted);
+$accent: var(--accent);
+$accent-ink: var(--accent-ink);
+$line: var(--line);
 $duck: #FFE45E;
 $bill: #FF8A3D;
 $ease: cubic-bezier(.22, 1, .36, 1);
 $nav-h: 72px;
 
-@function glow($a) { @return rgba(218, 250, 156, $a); }
+@function glow($a) { @return rgba(var(--accent-rgb), $a); }
+@function paper($a) { @return rgba(var(--bg-rgb), $a); }
 
 .lit-site {
+    --bg: #0F0F0F;
+    --bg-rgb: 15, 15, 15;
+    --surface: #1A1A1A;
+    --panel: #141414;
+    --panel-2: #181818;
+    --panel-3: #1D1D1D;
+    --ink: #FFFFFF;
+    --soft: #D2D2D2;
+    --muted: #9A9A9A;
+    --dim: #4D4D4D;
+    --accent: #DAFA9C;
+    --accent-rgb: 218, 250, 156;
+    --accent-ink: #0F0F0F;
+    --line: rgba(255, 255, 255, .09);
     position: relative;
     overflow-x: clip;
     min-height: 100vh;
@@ -102,7 +118,7 @@ $nav-h: 72px;
     padding: 0 18px 0 14px;
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 999px;
-    background: rgba(20, 20, 20, .88);
+    background: paper(.9);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     color: $ink;
@@ -122,7 +138,7 @@ $nav-h: 72px;
     padding: 8px;
     border: 1px solid rgba(255, 255, 255, .14);
     border-radius: 18px;
-    background: rgba(20, 20, 20, .94);
+    background: paper(.95);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
@@ -195,7 +211,7 @@ $nav-h: 72px;
     top: 0;
     z-index: 40;
     height: $nav-h;
-    background: rgba(15, 15, 15, .78);
+    background: paper(.78);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid $line;
@@ -341,7 +357,7 @@ $nav-h: 72px;
 @keyframes lit-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .lit-kicker { margin-bottom: 28px; color: $muted; }
 .lit-h1 { font-size: clamp(42px, 5.2vw, 76px); }
-.lit-lede { margin-top: 28px; max-width: 560px; font-size: 19px; color: #C9C9C9; }
+.lit-lede { margin-top: 28px; max-width: 560px; font-size: 19px; color: var(--soft); }
 .lit-kicker { display: flex; align-items: center; gap: 10px; }
 .lit-live {
     width: 8px;
@@ -361,13 +377,13 @@ $nav-h: 72px;
     padding-top: 22px;
     border-top: 1px solid $line;
     dt { color: $muted; }
-    dd { margin-top: 4px; font-size: 15px; font-weight: 500; color: #E6E6E6; }
+    dd { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--soft); }
 }
 .lit-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .lit-frame {
     border-radius: 14px;
-    background: #141414;
+    background: var(--panel);
     border: 1px solid rgba(255, 255, 255, .12);
     overflow: hidden;
     box-shadow: 0 40px 120px -40px glow(.3), 0 0 0 1px rgba(0, 0, 0, .4);
@@ -379,7 +395,7 @@ $nav-h: 72px;
     height: 40px;
     padding: 0 14px;
     border-bottom: 1px solid $line;
-    background: #181818;
+    background: var(--panel-2);
     color: $muted;
     i { width: 10px; height: 10px; border-radius: 50%; background: #333; }
     span { margin-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -400,19 +416,19 @@ $nav-h: 72px;
     gap: 7px;
     padding: 7px 10px;
     border-radius: 9px;
-    background: #1D1D1D;
+    background: var(--panel-3);
     border: 1px solid rgba(255, 255, 255, .14);
     font-family: 'DM Mono', ui-monospace, monospace;
     font-size: 11.5px;
     white-space: nowrap;
-    color: #E8E8E8;
+    color: var(--soft);
     svg { width: 15px; height: 15px; flex: none; }
     &.is-sel { border-color: $accent; box-shadow: 0 0 0 3px glow(.18), 0 0 20px glow(.35); }
 }
 @media (max-width: 560px) {
     .lit-node { padding: 4px 6px; gap: 4px; font-size: 9px; svg { width: 11px; height: 11px; } }
 }
-.lit-sbar { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid $line; color: $muted; background: #161616; }
+.lit-sbar { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid $line; color: $muted; background: var(--panel-2); }
 
 // ---------- selected work
 .lit-h2 { font-size: clamp(34px, 4.2vw, 60px); max-width: 760px; }
@@ -444,7 +460,7 @@ $nav-h: 72px;
     gap: 10px;
     > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
     dt { padding-top: 3px; color: $muted; }
-    dd { color: #D2D2D2; }
+    dd { color: var(--soft); }
 }
 .lit-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; font-weight: 600; }
 .lit-icons { display: flex; gap: 12px; }
@@ -454,7 +470,7 @@ $nav-h: 72px;
     margin: 14px 14px 0;
     height: 340px;
     border-radius: 11px;
-    background: #121212;
+    background: var(--panel);
     border: 1px solid rgba(255, 255, 255, .08);
     overflow: hidden;
     font-size: 14px;
@@ -486,7 +502,7 @@ $nav-h: 72px;
     font-family: 'DM Mono', ui-monospace, monospace;
     font-size: 11.5px;
     border: 1px solid rgba(255, 255, 255, .14);
-    color: #D8D8D8;
+    color: var(--soft);
 }
 .lit-pill--accent { color: $accent; border-color: glow(.4); }
 .lit-pills { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -584,7 +600,7 @@ $nav-h: 72px;
 .lit-statement { display: flex; align-items: center; }
 .lit-statement .lit-label { margin-bottom: 40px; font-size: 14px; }
 .lit-words { max-width: 1180px; font-size: clamp(28px, 3.9vw, 56px); line-height: 1.18; letter-spacing: -.03em; }
-.lit-w { color: #4D4D4D; transition: color .35s ease, text-shadow .35s ease; }
+.lit-w { color: var(--dim); transition: color .35s ease, text-shadow .35s ease; }
 .lit-w.is-on { color: $ink; }
 .lit-w.is-key.is-on { color: $accent; text-shadow: 0 0 16px glow(.55); }
 

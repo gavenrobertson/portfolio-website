@@ -261,12 +261,12 @@ $ease: cubic-bezier(.22, 1, .36, 1);
 @media (max-width: 639px) {
     .site-portal__label { display: none; }
     .site-portal__button { width: 84px; height: 84px; }
-    .tm-menu { --c: 21px; }
+    .tm-menu { --c: 20px; }
     .tm-row { gap: 10px; min-height: 44px; }
     .tm-name { font-size: 16px; }
     .tm-blurb { display: none; }
     .is-here .tm-name::after { content: " · here"; color: $lime; font-weight: 500; }
-    .tm-orb { width: 42px; height: 42px; svg { width: 20px; height: 20px; } }
+    .tm-orb { width: 40px; height: 40px; svg { width: 19px; height: 19px; } }
 }
 
 @media (prefers-reduced-motion: reduce) {

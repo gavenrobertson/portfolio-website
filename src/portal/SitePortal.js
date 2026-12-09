@@ -14,6 +14,7 @@ const preload = (key) => SITES[key].load().catch(() => null);
 
 // One glyph per version, drawn in the version's accent color.
 const GLYPHS = {
+    dawn: <><path d="M2 19 8.5 9l4 6 3-4L22 19Z" /><path d="M14 6.5a3 3 0 0 1 6 0" /><path d="M17 1.5v1" /></>,
     lit: <path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z" />,
     workstation: <><rect x="3" y="4" width="13" height="10" rx="1.5" /><path d="M7 18h5M9.5 14v4" /><rect x="18" y="4" width="3" height="14" rx="1" /></>,
     toybox: <><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></>,
@@ -21,15 +22,16 @@ const GLYPHS = {
     classic: <><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3 4v4h4M12 8v4l3 2" /></>,
 };
 
-// Where each version sits: on a circle around the button, fanned from straight left
-// up to 75 degrees, so the labels (to the left of each orb) never collide.
+// Where each version sits: on a circle around the button, from straight left up to
+// 75 degrees. They're spaced evenly in height, not angle, so the labels (to the left
+// of each orb) never stack on top of each other near the top of the arc.
 const SPAN = 75;
 function layout(count) {
-    const r = window.innerWidth < 640 ? 180 : 250;
+    const r = window.innerWidth < 640 ? 190 : 250;
+    const top = r * Math.sin((SPAN * Math.PI) / 180);
     const points = Array.from({ length: count }, (_, i) => {
-        const deg = count > 1 ? (i * SPAN) / (count - 1) : 0;
-        const t = (deg * Math.PI) / 180;
-        return { x: Math.round(-r * Math.cos(t)), y: Math.round(-r * Math.sin(t)) };
+        const y = count > 1 ? (i * top) / (count - 1) : 0;
+        return { x: Math.round(-Math.sqrt(r * r - y * y)), y: Math.round(-y) };
     });
     return { r, points };
 }

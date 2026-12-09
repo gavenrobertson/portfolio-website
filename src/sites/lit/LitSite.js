@@ -453,24 +453,26 @@ function useLitCards(rootRef) {
     }, [rootRef]);
 }
 
-export default function LitSite() {
+// variant names the design (it keys the saved background); hero, className and palette let
+// another design reuse this page with its own opening screen and colors (see src/sites/dawn).
+export default function LitSite({ variant = 'lit', hero = <Hero />, className = '', palette, accent }) {
     const rootRef = useRef(null);
     const active = useActiveSection(['top', ...NAV.map((n) => n.id)]);
-    const [background, setBackground] = useState(savedBackground);
+    const [background, setBackground] = useState(() => savedBackground(variant));
     useLitCards(rootRef);
 
     const chooseBackground = (key) => {
         setBackground(key);
-        saveBackground(key);
+        saveBackground(variant, key);
     };
 
     return (
-        <div className="lit-site" ref={rootRef}>
-            {background !== 'off' && <Backdrop effect={background} />}
+        <div className={`lit-site ${className}`.trim()} ref={rootRef}>
+            {background !== 'off' && <Backdrop effect={background} palette={palette} />}
             <a className="lit-skip" href="#lit-main">Skip to content</a>
             <Nav active={active} />
             <main id="lit-main">
-                <Hero />
+                {hero}
                 <Projects />
                 <Webfoot />
                 <Statement />
@@ -488,7 +490,7 @@ export default function LitSite() {
                     </span>
                 </div>
             </footer>
-            <PointerLight quiet={background !== 'off'} />
+            <PointerLight quiet={background !== 'off'} accent={accent} />
             <BackdropPicker value={background} onChange={chooseBackground} />
         </div>
     );

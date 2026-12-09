@@ -6,14 +6,14 @@ import Engine from "./engine";
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [data-no-backdrop]';
 
 // A fixed canvas behind the page that draws the chosen background.
-export default function Backdrop({ effect }) {
+export default function Backdrop({ effect, palette }) {
     const canvasRef = useRef(null);
     const engineRef = useRef(null);
 
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas || !canvas.getContext) return undefined;
-        const engine = new Engine(canvas, { effect, strength: 0.85, still: prefersReducedMotion() });
+        const engine = new Engine(canvas, { effect, strength: 0.85, still: prefersReducedMotion(), ...palette });
         engineRef.current = engine;
         engine.start();
 
