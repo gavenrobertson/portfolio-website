@@ -28,7 +28,7 @@ const WORK = [
         tone: 'gold',
         title: 'Mission software for AFSOC',
         text: "Automated sortie router configuration, cutting setup from hours, days or even weeks down to seconds. Now engineering a configurable field hub that puts operators' on-body equipment, such as tactical radios, under a single point of control.",
-        stack: ['Rust', 'C++', 'Go', 'CI/CD', 'DevSecOps'],
+        stack: ['Rust', 'C++', 'CI/CD', 'DevSecOps'],
         shot: shots.bespin,
         alt: 'Illustration of a field hub linking a radio, router, tablet, antenna and laptop, with router setup going from hours to seconds',
     },
@@ -101,7 +101,7 @@ const MORE = [
 ];
 
 const EXPERIENCE = [
-    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust, C++ and Go; automated sortie router configuration from hours to seconds; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
+    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust and C++; automated sortie router configuration from hours to seconds; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
     ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
     ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
@@ -480,7 +480,7 @@ export default function DawnSite() {
                             <p className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities</p>
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci · montgomery, al</p>
                             <h1 id="hero-title">Systems software, built to hold up.</h1>
-                            <p className="dawn-lede">I build mission software in Rust, C++ and Go for AFSOC at BESPIN, where I automated sortie router setup from hours down to seconds. On my own time I build C++ engines, open-source network tools and web apps.</p>
+                            <p className="dawn-lede">I build mission software in Rust and C++ for AFSOC at BESPIN, where I automated sortie router setup from hours down to seconds. On my own time I build C++ engines, open-source network tools and web apps.</p>
                             <div className="dawn-actions">
                                 <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
                                 <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
