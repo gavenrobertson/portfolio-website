@@ -159,9 +159,13 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     border-radius: 10px;
     background: rgba(9, 12, 24, .7);
     border: 1px solid rgba(190, 198, 226, .22);
-    font-size: 14px;
-    font-weight: 500;
-    color: $pink;
+}
+// 3px per cell keeps the pixels crisp at any screen density.
+.dawn-mark-gr {
+    width: 30px;
+    height: 18px;
+    overflow: visible;
+    filter: drop-shadow(0 0 5px #{glow(a, 55)});
 }
 // Glass pills keep the header readable over whichever scene is behind it.
 .dawn-nav {

@@ -63,6 +63,30 @@ const STACK = [
 ];
 
 const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+// The "gr" mark, drawn on a 10×6 pixel grid like the scenes' cells. Each row
+// steps from the scene's light colour down to its warm one, so it follows the
+// background as the scenes rotate. The favicon draws the same grid.
+const MARK = [
+    '.####.#.##',
+    '#...#.##..',
+    '#...#.#...',
+    '.####.#...',
+    '....#.#...',
+    '####......',
+];
+const MARK_CELLS = MARK.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? [x, y] : null)).filter(Boolean));
+
+function Mark() {
+    return (
+        <svg className="dawn-mark-gr" viewBox="0 0 10 6" shapeRendering="crispEdges" aria-hidden="true">
+            {MARK_CELLS.map(([x, y]) => (
+                <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"
+                    style={{ fill: `color-mix(in srgb, var(--glow-b) ${100 - y * 20}%, var(--glow-a))` }} />
+            ))}
+        </svg>
+    );
+}
+
 const Icon = {
     Down: () => <svg {...svg} width="16" height="16"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>,
     Github: () => (
@@ -232,7 +256,7 @@ export default function DawnSite() {
 
             <header className="dawn-wrap dawn-header">
                 <a href="#top" className="dawn-brand">
-                    <span className="dawn-mark dawn-mono">gr_</span>
+                    <span className="dawn-mark"><Mark /></span>
                     <span>Gaven Robertson</span>
                 </a>
                 <nav aria-label="Primary" className="dawn-nav dawn-mono">
