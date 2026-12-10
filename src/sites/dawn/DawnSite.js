@@ -124,6 +124,7 @@ const CERTS = [
 const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
 const Icon = {
     Down: () => <svg {...svg} width="16" height="16"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>,
+    Arrow: () => <svg {...svg} width="14" height="14"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>,
     Github: () => (
         <svg {...svg} width="18" height="18">
             <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
@@ -496,12 +497,12 @@ export default function DawnSite() {
                             </div>
                         </div>
                         <div ref={introRef} className="dawn-glass dawn-intro">
-                            <p className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities</p>
-                            <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci · montgomery, al</p>
-                            <h1 id="hero-title">Systems software, built to hold up.</h1>
-                            <p className="dawn-lede">I build mission software in Rust and C++ for AFSOC at BESPIN, including a field hub that puts operators' gear under one point of control. On my own time I build C++ engines, open-source network tools and web apps.</p>
+                            <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<em> · remote, huntsville or anywhere</em><Icon.Arrow /></a>
+                            <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci</p>
+                            <h1 id="hero-title">Hi, I'm Gaven. <span>I build software.</span></h1>
+                            <p className="dawn-lede">I'm a software engineer at BESPIN, building mission software in Rust and C++ for AFSOC. This is my portfolio: the projects I've built, from C++ engines to open-source network tools and web apps, and where I've worked.</p>
                             <div className="dawn-actions">
-                                <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
+                                <a href="#work" className="dawn-btn dawn-btn--solid">See my projects<Icon.Down /></a>
                                 <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
                             </div>
                         </div>
@@ -601,7 +602,7 @@ export default function DawnSite() {
                     <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
                         <p className="dawn-mono dawn-kicker">05 / contact</p>
                         <h2 id="contact-title">Open to new opportunities.</h2>
-                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles, especially systems work in C++ and Rust, secure delivery pipelines and software for defense programs. Reach out and let's talk.</p>
+                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I'm especially interested in systems work in C++ and Rust, secure delivery pipelines and software for defense programs. Reach out and let's talk.</p>
                         <div className="dawn-links dawn-mono">
                             <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
                             <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>

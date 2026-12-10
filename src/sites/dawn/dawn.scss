@@ -458,6 +458,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     flex-direction: column;
     gap: 24px;
     h1 { font-size: clamp(42px, 5.4vw, 72px); line-height: 1.04; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+    h1 span { display: block; }
 }
 .dawn-kicker { font-size: 14px; color: var(--glow-b); text-shadow: 0 0 14px #{glow(b, 55)}; }
 .dawn-lede { max-width: 600px; font-size: 19px; color: #D6DBEE; }
@@ -640,6 +641,13 @@ $duck: #F3D54E;
     background: rgba(110, 231, 168, .08);
     color: #A6F2C9;
     font-size: 13px;
+    text-decoration: none;
+    transition: background .2s, border-color .2s, color .2s;
+    em { font-style: normal; color: rgba(166, 242, 201, .72); }
+    svg { opacity: .7; transition: transform .2s, opacity .2s; }
+    .dawn &:hover { background: rgba(110, 231, 168, .16); border-color: rgba(110, 231, 168, .6); color: #C9F8DE; }
+    .dawn &:hover svg { opacity: 1; transform: translateX(3px); }
+    &:focus-visible { outline: 2px solid #6EE7A8; outline-offset: 3px; }
     span {
         width: 8px;
         height: 8px;
@@ -800,6 +808,7 @@ $duck: #F3D54E;
 
 // ---------- phones: same page, tighter padding
 @media (max-width: 640px) {
+    .dawn-open em { display: none; }
     .dawn-wrap { padding-inline: 20px; }
     .dawn-header { padding-block: 16px; &.is-scrolled { padding-block: 10px; } }
     .dawn-brand { padding: 0 18px; }
@@ -880,6 +889,7 @@ $duck: #F3D54E;
     .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
     .dawn-menu-panel { animation: none; }
     .dawn-open span { animation: none; }
+    .dawn-open, .dawn-open svg { transition: none; }
 }
 
 @media print {
