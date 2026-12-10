@@ -3,63 +3,113 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
 import BuildMask from "./BuildMask";
+import ProjectShot from "./ProjectShot";
+import { shots } from "./projects";
 import "./dawn.scss";
 
 const GITHUB = 'https://github.com/gavenrobertson';
 
 const FACTS = [
     ['now', 'Software Developer, BESPIN'],
+    ['clearance', 'Active TS/SCI'],
     ['studying', 'M.S. Computer Science, ASU'],
-    ['certs', 'Network+ · Security+ (in progress)'],
 ];
 
+// Most relevant first: professional systems work, then C++ and Rust, then the
+// full-stack apps. Projects from private repositories have no source link.
 const WORK = [
     {
-        tag: '[01] BESPIN · AFSOC',
+        id: 'bespin',
+        tag: 'BESPIN · AFSOC',
         status: 'Professional',
         tone: 'gold',
-        title: 'Sortie router configuration tooling',
-        text: 'Configuration tooling for sortie routers, built on an Agile team with CI/CD pipelines and DevSecOps practices from day one.',
-        stack: ['Rust', 'C++', 'Go', 'DevSecOps'],
+        title: 'Mission software for AFSOC',
+        text: "Automated sortie router configuration, cutting setup from hours, days or even weeks down to seconds. Now engineering a configurable field hub that puts operators' on-body equipment, such as tactical radios, under a single point of control.",
+        stack: ['Rust', 'C++', 'Go', 'CI/CD', 'DevSecOps'],
+        shot: shots.bespin,
+        alt: 'Illustration of a field hub linking a radio, router, tablet, antenna and laptop, with router setup going from hours to seconds',
     },
     {
-        tag: '[02] Open source · Desktop',
+        id: 'avaldur',
+        tag: 'Game engine · C++20',
         status: 'In development',
         tone: 'pink',
-        title: 'LineWise',
-        text: 'A network diagramming app for Windows and macOS, made for drawing Cisco-style network architectures quickly and cleanly.',
-        stack: ['Desktop', 'Networking', 'Open source'],
+        title: 'Avaldur',
+        text: 'A deep colony simulation built from scratch: a deterministic, multithreaded simulation core with a chunked 3D world, region-graph pathfinding and sandboxed Luau mods, verified on MSVC, GCC and Clang with 1,100+ tests and sanitizers.',
+        stack: ['C++20', 'CMake', 'Luau', 'HLSL'],
+        shot: shots.avaldur,
+        alt: 'Pixel art from Avaldur',
+        pixelated: true,
     },
     {
-        tag: '[03] Open source · GPL-3.0',
-        status: 'In development',
-        tone: 'pink',
-        title: 'RedemptionView',
-        text: 'A free, cross-platform live presentation app for churches, conferences and events: production-grade, yet easy enough for volunteers.',
-        stack: ['Electron', 'React', 'TypeScript'],
-    },
-    {
-        tag: '[04] Web platform',
-        status: 'In design',
+        id: 'linewise',
+        tag: 'Open source · Desktop',
+        status: 'Released',
         tone: 'blue',
-        title: 'KingCoda',
-        text: 'A competitive-programming practice platform with a real reward loop: XP, streaks, badges, leaderboards and contests.',
-        stack: ['Full stack', 'Gamification'],
+        title: 'LineWise',
+        text: 'Offline network diagrams for Windows and macOS where every icon is a real device: interfaces, IPs, VLANs and links, L1/L2/L3 views, validation as you draw, and import straight from Cisco show commands.',
+        stack: ['Rust', 'Tauri', 'React', 'TypeScript'],
+        shot: shots.linewise,
+        alt: 'LineWise showing a collapsed-core campus network diagram with a firewall, two core switches and three access switches',
+        links: [['Download', 'https://gavenrobertson.github.io/LineWise/'], ['Source', 'https://github.com/gavenrobertson/linewise']],
     },
+    {
+        id: 'skill-issue',
+        tag: 'Education · Web',
+        status: 'Live',
+        tone: 'blue',
+        title: 'skill::issue',
+        text: 'An interactive C++ course from "what is a compiler" to concurrency: 18 modules, an in-browser editor, and real GCC compiles auto-graded against test cases, with no backend of its own.',
+        stack: ['React', 'CodeMirror', 'Vite', 'Cloudflare'],
+        shot: shots.skillIssue,
+        alt: 'skill::issue, an interactive C++ course with an in-browser code editor',
+        links: [['Live', 'https://skill-issue.gaven-robertson.workers.dev'], ['Source', 'https://github.com/gavenrobertson/skill-issue']],
+    },
+    {
+        id: 'bankwise',
+        tag: 'Full stack · Finance',
+        status: 'In development',
+        tone: 'pink',
+        title: 'BankWise',
+        text: 'A budget that keeps itself current: it reads military pay from an LES PDF right in the browser, links banks through Plaid, and pushes new purchases live over WebSockets for one-tap sorting.',
+        stack: ['Next.js', 'TypeScript', 'Cloudflare D1', 'Plaid'],
+        shot: shots.bankwise,
+        alt: 'BankWise home screen with monthly spending, budget rings and recent purchases (sample data)',
+    },
+    {
+        id: 'meal',
+        tag: 'AI · Full stack',
+        status: 'Prototype',
+        tone: 'blue',
+        title: 'Meal at a Glance',
+        text: 'Describe your week and Claude plans seven days of meals, merges every ingredient into one shopping list, and prices it against real Walmart, Kroger and Instacart products side by side.',
+        stack: ['React', 'Hono', 'Claude API', 'TypeScript'],
+        shot: shots.meal,
+        alt: 'Meal at a Glance weekly meal plan in demo mode',
+        links: [['Source', 'https://github.com/gavenrobertson/MealAtAGlance']],
+    },
+];
+
+// Smaller projects, listed without pictures.
+const MORE = [
+    ['Quest to Caidengrail', 'Godot · GDScript', 'A dark-fantasy roguelike deckbuilder headed for Steam.'],
+    ['Classroom Polling Software', 'MySQL · API · UI', "Polling for Oregon State's Physics Department, with authenticated student and professor logins.", 'https://github.com/gavenrobertson/Open-Source-Polling-Software'],
+    ['Reliable Data Transmission', 'Python · Networking', 'A reliable transport layer over a lossy channel: segmentation, flow-control windows and retransmission.', 'https://github.com/gavenrobertson/Python-Reliable-Data-Transmission'],
 ];
 
 const EXPERIENCE = [
-    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Rust, C++ and Go with CI/CD, Agile and DevSecOps.'],
-    ['Ongoing', 'Founder · Webfoot Software Studio', 'Websites and software for churches and organizations, from design direction through implementation.'],
-    ['2021 — 2025', 'IT Support · Oregon State University', 'Supported students, faculty and staff across campus systems.'],
-    ['2023', 'Frontend Developer · Siten JSC, Hanoi', 'Built product frontends with an international team in Vietnam.'],
-    ['Education', 'M.S. Computer Science · Arizona State University', '2026 — 2028. Previously B.S. Computer Science, Oregon State University, 2024.'],
+    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust, C++ and Go; automated sortie router configuration from hours to seconds; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
+    ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
+    ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
+    ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
+    ['2021 — 2025', 'IT Technician · Oregon State University', 'Resolved hardware, software and account issues for 45,000+ students and faculty, and trained new technicians.'],
+    ['Education', 'M.S. Computer Science · Arizona State University', 'In progress, 2026 — 2028: software security, applied cryptography, network security, and software verification and testing. B.S. Computer Science, Oregon State University, 2024 (Bernie Reed Scholarship).'],
 ];
 
 const STACK = [
-    ['languages', ['C++ · Rust · Go', 'Python · TypeScript']],
-    ['practice', ['CI/CD · DevSecOps', 'Agile · Open source']],
-    ['learning now', ['Modern C++ · Networking', 'Cloud & DevOps']],
+    ['languages', ['C++ · Rust · Go · Python', 'Java · SQL · TypeScript']],
+    ['practice', ['CI/CD · DevSecOps · Agile', 'Testing · REST APIs · Auth']],
+    ['clearance & certs', ['Active TS/SCI · CJIS', 'Security+ · Network+ (in progress)']],
 ];
 
 const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -211,6 +261,55 @@ function useRotation(count) {
     return [index, setIndex, bandRef];
 }
 
+// A project card. Its picture starts as the scene-style dot grid and clears
+// while the card is hovered or focused; on touch screens, while the card is
+// near the middle of the view.
+function ProjectCard({ w }) {
+    const ref = useRef(null);
+    const [hover, setHover] = useState(false);
+    const [seen, setSeen] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || !window.matchMedia?.('(hover: none)').matches || !('IntersectionObserver' in window)) return undefined;
+        const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    return (
+        <article ref={ref} className="dawn-glass dawn-card dawn-glow"
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }}
+            onPointerLeave={() => setHover(false)}
+            onFocus={() => setHover(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }}>
+            {w.shot && (
+                <div className={`dawn-card-shot${w.pixelated ? ' is-pixel-art' : ''}`}>
+                    <ProjectShot src={w.shot} alt={w.alt} active={hover || seen} />
+                </div>
+            )}
+            <div className="dawn-card-body">
+                <div className="dawn-card-top dawn-mono">
+                    <span>{w.tag}</span>
+                    <span className={`dawn-status dawn-status--${w.tone}`}>{w.status}</span>
+                </div>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+                <ul className="dawn-tags dawn-mono">
+                    {w.stack.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+                {w.links && (
+                    <div className="dawn-card-links dawn-mono">
+                        {w.links.map(([label, href]) => (
+                            <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </article>
+    );
+}
+
 // The header sits still at the top of the page, then follows as a compact bar
 // once the page scrolls. On phones its links and the scene picker live in a menu.
 function useHeader() {
@@ -261,6 +360,12 @@ export default function DawnSite() {
     const [index, pick, bandRef] = useRotation(SCENES.length);
     const scene = SCENES[index];
     const header = useHeader();
+
+    // Tell the time machine which colours to wear.
+    useEffect(() => {
+        window.__dawnGlow = scene.glow;
+        window.dispatchEvent(new CustomEvent('dawn:glow', { detail: scene.glow }));
+    }, [scene]);
     const close = () => header.setOpen(false);
 
     return (
@@ -325,9 +430,10 @@ export default function DawnSite() {
                             </div>
                         </div>
                         <div className="dawn-glass dawn-intro">
-                            <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
+                            <p className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities</p>
+                            <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci · montgomery, al</p>
                             <h1 id="hero-title">Systems software, built to hold up.</h1>
-                            <p className="dawn-lede">I build mission tooling in C++, Rust and Go at BESPIN in support of AFSOC, and ship open-source desktop software through my own studio, Webfoot.</p>
+                            <p className="dawn-lede">I build mission software in Rust, C++ and Go for AFSOC at BESPIN, where I automated sortie router setup from hours down to seconds. On my own time I build C++ engines, open-source network tools and web apps.</p>
                             <div className="dawn-actions">
                                 <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
                                 <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
@@ -349,20 +455,20 @@ export default function DawnSite() {
                         <p className="dawn-mono dawn-kicker">01 / selected work</p>
                         <h2 id="work-title">What I'm building.</h2>
                     </div>
-                    <div className="dawn-cards">
-                        {WORK.map((w) => (
-                            <article key={w.title} className="dawn-glass dawn-card dawn-glow">
-                                <div className="dawn-card-top dawn-mono">
-                                    <span>{w.tag}</span>
-                                    <span className={`dawn-status dawn-status--${w.tone}`}>{w.status}</span>
-                                </div>
-                                <h3>{w.title}</h3>
-                                <p>{w.text}</p>
-                                <ul className="dawn-tags dawn-mono">
-                                    {w.stack.map((t) => <li key={t}>{t}</li>)}
-                                </ul>
-                            </article>
-                        ))}
+                    <div className="dawn-cards dawn-work">
+                        {WORK.map((w) => <ProjectCard key={w.id} w={w} />)}
+                    </div>
+                    <div className="dawn-more">
+                        <h3 className="dawn-mono">more projects</h3>
+                        <ul>
+                            {MORE.map(([name, tech, text, href]) => (
+                                <li key={name}>
+                                    <span className="dawn-more-name">{href ? <a href={href} target="_blank" rel="noopener noreferrer">{name}</a> : name}</span>
+                                    <span className="dawn-mono dawn-more-tech">{tech}</span>
+                                    <span className="dawn-soft">{text}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </section>
 
@@ -387,9 +493,22 @@ export default function DawnSite() {
                     </div>
                 </section>
 
+                <section id="webfoot" aria-labelledby="webfoot-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-side dawn-glow">
+                        <div>
+                            <p className="dawn-mono dawn-kicker">03 / on the side</p>
+                            <h2 id="webfoot-title">Webfoot Software Studio.</h2>
+                        </div>
+                        <div className="dawn-side-body">
+                            <p className="dawn-soft">Webfoot is a small studio I run as a side business: websites for local businesses and organizations, from the first design through build and hosting. It keeps my design and full-stack skills sharp, but it's a hobby, not my career. Engineering is my full-time focus.</p>
+                            <a href="https://webfootsoftware.com" className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer">webfootsoftware.com <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </section>
+
                 <section id="stack" aria-labelledby="stack-title" className="dawn-wrap dawn-section">
                     <div className="dawn-head">
-                        <p className="dawn-mono dawn-kicker">03 / stack</p>
+                        <p className="dawn-mono dawn-kicker">04 / stack</p>
                         <h2 id="stack-title">Tools of the trade.</h2>
                     </div>
                     <div className="dawn-cards">
@@ -404,9 +523,9 @@ export default function DawnSite() {
 
                 <section id="contact" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
                     <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
-                        <p className="dawn-mono dawn-kicker">04 / contact</p>
-                        <h2 id="contact-title">Let's build something that holds up.</h2>
-                        <p className="dawn-soft dawn-contact-lede">Happy to talk about systems software, C++ and Python work, and tooling for defense programs.</p>
+                        <p className="dawn-mono dawn-kicker">05 / contact</p>
+                        <h2 id="contact-title">Open to new opportunities.</h2>
+                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles, especially systems work in C++ and Rust, secure delivery pipelines and software for defense programs. Reach out and let's talk.</p>
                         <div className="dawn-links dawn-mono">
                             <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
                             <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>

@@ -63,7 +63,8 @@ export function createPortalScene(canvas, { colorA = '#B4F25A', colorB = '#2E8BA
     } catch (e) {
         return null;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const fullRatio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(fullRatio);
     renderer.setClearColor(0x000000, 0);
 
     const scene = new Scene();
@@ -135,6 +136,20 @@ export function createPortalScene(canvas, { colorA = '#B4F25A', colorB = '#2E8BA
     particles.position.z = 0.05;
     portal.add(particles);
 
+    // Colours can be changed at run time; they ease towards their targets.
+    const live = {
+        ring: [ringMat.color, halo.material.uniforms.uColor.value],
+        bright: [vortexMat.uniforms.uA.value],
+        deep: [vortexMat.uniforms.uB.value],
+        core: [vortexMat.uniforms.uCore.value, chevronLit.color, particles.material.color],
+    };
+    const targets = {};
+    const easeColors = (k) => {
+        Object.entries(targets).forEach(([name, target]) => {
+            live[name].forEach((c) => c.lerp(target, k));
+        });
+    };
+
     const clock = new Clock();
     let spin = 0;
     let speed = 1;
@@ -168,6 +183,7 @@ export function createPortalScene(canvas, { colorA = '#B4F25A', colorB = '#2E8BA
             positions[i * 3 + 2] = 0;
         }
         particleGeo.attributes.position.needsUpdate = true;
+        easeColors(Math.min(1, dt * 2.2));
     }
 
     function render() {
@@ -211,6 +227,21 @@ export function createPortalScene(canvas, { colorA = '#B4F25A', colorB = '#2E8BA
         setHover(on) {
             hovered = on;
             if (still) { hover = on ? 1 : 0; update(0); render(); }
+        },
+        // Tint the machine: { ring, bright, deep, core }, any subset, as CSS colours.
+        setColors(colors, instant = false) {
+            Object.entries(colors).forEach(([name, value]) => {
+                if (live[name] && value) targets[name] = new Color(value);
+            });
+            if (instant || still) { easeColors(1); update(0); render(); }
+        },
+        // Draw at one render pixel per `size` CSS pixels (0 = full resolution);
+        // the canvas is then scaled up crisply, for a pixel-art machine.
+        setPixels(size) {
+            renderer.setPixelRatio(size > 0 ? 1 / size : fullRatio);
+            canvas.style.imageRendering = size > 0 ? 'pixelated' : '';
+            resize();
+            if (!still) start(); else render();
         },
         // spin up hard while someone steps through
         setSurge(on) {

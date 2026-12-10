@@ -12,6 +12,13 @@ const idle = () => new Promise((resolve) => (
 ));
 const preload = (key) => SITES[key].load().catch(() => null);
 
+const DEFAULT_COLORS = { ring: '#B4F25A', bright: '#B4F25A', deep: '#2E8BA8', core: '#F4FFE0' };
+// Mix two #RRGGBB colours, `t` of the way from a to b.
+const mix = (a, b, t) => {
+    const n = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+    return `#${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('')}`;
+};
+
 // One glyph per version, drawn in the version's accent color.
 const GLYPHS = {
     dawn: <><path d="M2 19 8.5 9l4 6 3-4L22 19Z" /><path d="M14 6.5a3 3 0 0 1 6 0" /><path d="M17 1.5v1" /></>,
@@ -69,6 +76,28 @@ export default function SitePortal({ versions, current, onTravel }) {
             sceneRef.current = null;
         };
     }, []);
+
+    // The Dawn site draws the machine in pixels and in the colours of whichever
+    // scene is showing; every other version keeps the original lime vortex.
+    useEffect(() => {
+        const scene = sceneRef.current;
+        if (!scene) return undefined;
+        if (current !== 'dawn') {
+            scene.setPixels(0);
+            scene.setColors(DEFAULT_COLORS, true);
+            return undefined;
+        }
+        scene.setPixels(window.innerWidth < 640 ? 2.5 : 3);
+        const apply = (glow, instant) => {
+            if (!glow) return;
+            const [a, b] = glow;
+            scene.setColors({ ring: b, bright: a, deep: mix(a, '#090C18', 0.55), core: mix(b, '#FFFFFF', 0.55) }, instant);
+        };
+        apply(window.__dawnGlow, true);
+        const onGlow = (e) => apply(e.detail);
+        window.addEventListener('dawn:glow', onGlow);
+        return () => window.removeEventListener('dawn:glow', onGlow);
+    }, [current, webgl]);
 
     const setHover = (on) => sceneRef.current && sceneRef.current.setHover(on);
 
