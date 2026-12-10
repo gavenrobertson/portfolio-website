@@ -770,23 +770,10 @@ $duck: #F3D54E;
     border-radius: 24px;
     border-color: #{glow(a, 35)};
     box-shadow: 0 0 90px -30px #{glow(a, 45)};
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 320px);
-    align-items: center;
-    gap: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
     h2 { max-width: 820px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.06; font-weight: 600; letter-spacing: -.035em; }
-}
-.dawn-contact-body { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.dawn-contact-photo {
-    grid-column: 2;
-    grid-row: 1;
-    aspect-ratio: 1;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid #{glow(a, 35)};
-    box-shadow: 0 0 60px -18px #{glow(a, 55)};
-    transition: box-shadow .4s, border-color .4s;
-    &.is-active { border-color: rgba(190, 198, 226, .3); box-shadow: 0 18px 50px -24px rgba(0, 0, 0, .6); }
 }
 .dawn-contact-lede { max-width: 620px; font-size: 18px; }
 .dawn-links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px; font-size: 15px; }
@@ -892,8 +879,6 @@ $duck: #F3D54E;
 }
 
 @media (max-width: 900px) {
-    .dawn-contact { grid-template-columns: 1fr; gap: 28px; }
-    .dawn-contact-photo { grid-column: 1; width: min(220px, 60%); }
     .dawn-wf, .dawn-kit { grid-template-columns: 1fr; gap: 32px; }
 }
 
