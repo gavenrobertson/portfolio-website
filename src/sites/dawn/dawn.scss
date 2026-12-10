@@ -62,7 +62,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
         pointer-events: none;
         background:
             radial-gradient(ellipse 70% 32% at 50% 100%, #{glow(a, 16)}, transparent 70%),
-            linear-gradient(180deg, rgba(9, 12, 24, .8) 0%, rgba(9, 12, 24, .35) 12%, rgba(9, 12, 24, 0) 24%, rgba(9, 12, 24, 0) 50%, rgba(9, 12, 24, .6) 80%);
+            linear-gradient(180deg, rgba(9, 12, 24, .8) 0%, rgba(9, 12, 24, .35) 12%, rgba(9, 12, 24, 0) 24%, rgba(9, 12, 24, 0) 55%, rgba(9, 12, 24, .5) 85%);
     }
     // Fade the band itself out, so the page's aura shows through with no seam.
     -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
@@ -76,6 +76,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     &.is-waiting { opacity: 0; } // loading, or waiting for the last scene to leave
 }
 .dawn-band-canvas, .dawn-mask { position: absolute; display: block; max-width: none; }
+.dawn-band-canvas { filter: brightness(1.14); }
 .dawn-mask { image-rendering: pixelated; }
 // Bloom: a blurred copy of the scene screened back over it, so the light spreads
 // past the dots and the cell grid reads softer, while the dots stay sharp.
@@ -84,10 +85,10 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    backdrop-filter: blur(9px) saturate(1.5) brightness(1.15);
-    -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(1.15);
+    backdrop-filter: blur(9px) saturate(1.5) brightness(1.3);
+    -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(1.3);
     mix-blend-mode: screen;
-    opacity: .6;
+    opacity: .7;
 }
 
 // A slow aura in the scene's colours behind everything below the band.
