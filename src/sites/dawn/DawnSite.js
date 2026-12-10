@@ -1,4 +1,5 @@
 import * as alpineDawn from "ascii.rest/pieces/alpine-dawn";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
 import "./dawn.scss";
@@ -79,15 +80,18 @@ const Icon = {
     ),
 };
 
-// The scenes, from ascii.rest. Each section opens on one; ax/ay is the point of the
-// piece (0-1 across, 0-1 down) kept in view when the band crops it, axSm on phones.
-const SCENES = {
-    dawn: { slug: 'alpine-dawn', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, label: 'Snow peaks catching first light above a still mountain lake' },
-    kyoto: { slug: 'kyoto-dusk', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
-    lanterns: { slug: 'lantern-lake', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .45, label: 'Sky lanterns rising over a still mountain lake' },
-    aurora: { slug: 'aurora-fjord', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .36, label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
-    coast: { slug: 'night-coast', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .42, label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
-};
+// The scenes, from ascii.rest, in the order they rotate through the top of the page.
+// ax/ay is the point of the piece (0-1 across, 0-1 down) kept in view when the band
+// crops it (axSm on phones); glow is the pair of colours the rest of the page takes on.
+const SCENES = [
+    { slug: 'alpine-dawn', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
+    { slug: 'kyoto-dusk', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, glow: ['#E58FB8', '#FFB36B'], label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
+    { slug: 'lantern-lake', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .5, glow: ['#FFA84D', '#FFD98A'], label: 'Sky lanterns rising over a still mountain lake' },
+    { slug: 'aurora-fjord', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    { slug: 'night-coast', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .5, glow: ['#8FB4FF', '#FFE08A'], label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
+];
+const ROTATE_MS = 14000;
+const FADE_MS = 1600;
 
 // Covers the band like a background photo, keeping the scene's (ax, ay) at the
 // band's centre across and fy of the way down, without showing past its edges.
@@ -98,30 +102,101 @@ const COVER = {
     top: `clamp(calc(100cqh - 0.5 * ${W}), calc(var(--fy) * 100cqh - var(--ay) * 0.5 * ${W}), 0px)`,
 };
 
-function SceneBand({ scene }) {
-    const s = SCENES[scene];
+// The band across the top of the page. A new scene mounts under the old one, fades
+// in once it has drawn, and the old one is then stopped, so at most two run at once.
+function HeroScenes({ index, bandRef }) {
+    const [layers, setLayers] = useState(() => [{ id: 0, i: index, shown: true }]);
+    const nextId = useRef(1);
+
+    useEffect(() => {
+        setLayers((ls) => (ls[ls.length - 1].i === index ? ls : [...ls.slice(-1), { id: nextId.current++, i: index, shown: false }]));
+    }, [index]);
+
+    const ready = useCallback((id) => {
+        setLayers((ls) => ls.map((l) => (l.id === id ? { ...l, shown: true } : l)));
+        setTimeout(() => setLayers((ls) => {
+            const k = ls.findIndex((l) => l.id === id);
+            return k > 0 ? ls.slice(k) : ls;
+        }), FADE_MS + 100);
+    }, []);
+
     return (
-        <div className="dawn-band" aria-hidden="true" style={{ '--ax-wide': s.ax, '--ax-sm': s.axSm, '--ay': s.ay, '--fy': s.fy ?? .5 }}>
-            <AsciiScene piece={s.piece} load={s.load} className="dawn-band-canvas" style={COVER} label={`Animated ASCII art: ${s.label}`} />
+        <div className="dawn-band" ref={bandRef}>
+            {layers.map((l) => {
+                const s = SCENES[l.i];
+                return (
+                    <div
+                        key={l.id}
+                        className={`dawn-band-layer${l.shown ? ' is-shown' : ''}`}
+                        style={{ '--ax-wide': s.ax, '--ax-sm': s.axSm, '--ay': s.ay, '--fy': s.fy ?? .55 }}
+                    >
+                        <AsciiScene
+                            piece={s.piece}
+                            load={s.load}
+                            onReady={l.shown ? undefined : () => ready(l.id)}
+                            className="dawn-band-canvas"
+                            style={COVER}
+                            label={`Animated ASCII art: ${s.label}`}
+                        />
+                    </div>
+                );
+            })}
         </div>
     );
 }
 
-// A section that opens on its own scene, with its heading over the bottom of it.
-function Chapter({ id, scene, labelledBy, className = '', children }) {
-    return (
-        <section id={id} aria-labelledby={labelledBy} className={`dawn-chapter dawn-chapter--${scene}`}>
-            <SceneBand scene={scene} />
-            <div className={`dawn-wrap dawn-chapter-in ${className}`.trim()}>{children}</div>
-        </section>
-    );
+// Moves the next scene in every so often, but only while the band is on screen and
+// the tab is visible, and never on its own for visitors who prefer reduced motion.
+function useRotation(count) {
+    const [index, setIndex] = useState(0);
+    const bandRef = useRef(null);
+    const onScreen = useRef(true);
+
+    useEffect(() => {
+        const el = bandRef.current;
+        if (!el || !('IntersectionObserver' in window)) return undefined;
+        const io = new IntersectionObserver(([e]) => { onScreen.current = e.isIntersecting; });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const next = SCENES[(index + 1) % count];
+        if (next.load) next.load().catch(() => {}); // fetch the next scene ahead of time
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+        let t;
+        const arm = () => {
+            t = setTimeout(() => {
+                if (document.hidden || !onScreen.current) arm();
+                else setIndex((i) => (i + 1) % count);
+            }, ROTATE_MS);
+        };
+        arm();
+        return () => clearTimeout(t);
+    }, [index, count]);
+
+    return [index, setIndex, bandRef];
 }
 
-// Dawn: the page walks from first light to night, one ascii.rest scene per section,
-// each running across the top of its section and scrolling away with it.
+// Cards light up where the pointer is, in the current scene's colour.
+function trackGlow(e) {
+    const card = e.target.closest?.('.dawn-glow');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+}
+
+// Dawn: ascii.rest scenes take turns across the top of the page, and the glows
+// through the rest of it take on the colours of whichever one is showing.
 export default function DawnSite() {
+    const [index, pick, bandRef] = useRotation(SCENES.length);
+    const scene = SCENES[index];
+
     return (
-        <div id="top" className="dawn">
+        <div id="top" className="dawn" style={{ '--glow-a': scene.glow[0], '--glow-b': scene.glow[1] }} onPointerMove={trackGlow}>
+            <div className="dawn-aura" aria-hidden="true" />
+
             <header className="dawn-wrap dawn-header">
                 <a href="#top" className="dawn-brand">
                     <span className="dawn-mark dawn-mono">gr_</span>
@@ -136,34 +211,47 @@ export default function DawnSite() {
             </header>
 
             <main>
-                <Chapter scene="dawn" labelledBy="hero-title" className="dawn-hero">
-                    <div className="dawn-glass dawn-intro">
-                        <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
-                        <h1 id="hero-title">Systems software, built to hold up.</h1>
-                        <p className="dawn-lede">I build mission tooling in C++, Rust and Go at BESPIN in support of AFSOC, and ship open-source desktop software through my own studio, Webfoot.</p>
-                        <div className="dawn-actions">
-                            <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
-                            <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
-                        </div>
-                    </div>
-                    <dl className="dawn-facts dawn-mono">
-                        {FACTS.map(([k, v]) => (
-                            <div key={k} className="dawn-glass">
-                                <dt>{k}</dt>
-                                <dd>{v}</dd>
+                <section aria-labelledby="hero-title" className="dawn-hero">
+                    <HeroScenes index={index} bandRef={bandRef} />
+                    <div className="dawn-wrap dawn-hero-in">
+                        <div className="dawn-scenes dawn-mono">
+                            <a href={`https://ascii.rest/${scene.slug}/`} target="_blank" rel="noopener noreferrer" className="dawn-scene-name">{scene.name}</a>
+                            <div className="dawn-dots" role="group" aria-label="Background scene">
+                                {SCENES.map((s, i) => (
+                                    <button key={s.slug} type="button" className="dawn-dot" aria-label={`Show ${s.name}`} aria-pressed={i === index} onClick={() => pick(i)}>
+                                        <span />
+                                    </button>
+                                ))}
                             </div>
-                        ))}
-                    </dl>
-                </Chapter>
+                        </div>
+                        <div className="dawn-glass dawn-intro">
+                            <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
+                            <h1 id="hero-title">Systems software, built to hold up.</h1>
+                            <p className="dawn-lede">I build mission tooling in C++, Rust and Go at BESPIN in support of AFSOC, and ship open-source desktop software through my own studio, Webfoot.</p>
+                            <div className="dawn-actions">
+                                <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
+                                <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
+                            </div>
+                        </div>
+                        <dl className="dawn-facts dawn-mono">
+                            {FACTS.map(([k, v]) => (
+                                <div key={k} className="dawn-glass dawn-glow">
+                                    <dt>{k}</dt>
+                                    <dd>{v}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                </section>
 
-                <Chapter id="work" scene="kyoto" labelledBy="work-title">
+                <section id="work" aria-labelledby="work-title" className="dawn-wrap dawn-section">
                     <div className="dawn-head">
                         <p className="dawn-mono dawn-kicker">01 / selected work</p>
                         <h2 id="work-title">What I'm building.</h2>
                     </div>
                     <div className="dawn-cards">
                         {WORK.map((w) => (
-                            <article key={w.title} className="dawn-glass dawn-card">
+                            <article key={w.title} className="dawn-glass dawn-card dawn-glow">
                                 <div className="dawn-card-top dawn-mono">
                                     <span>{w.tag}</span>
                                     <span className={`dawn-status dawn-status--${w.tone}`}>{w.status}</span>
@@ -176,10 +264,10 @@ export default function DawnSite() {
                             </article>
                         ))}
                     </div>
-                </Chapter>
+                </section>
 
-                <Chapter id="experience" scene="lanterns" labelledBy="exp-title">
-                    <div className="dawn-glass dawn-panel dawn-exp">
+                <section id="experience" aria-labelledby="exp-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-exp dawn-glow">
                         <div className="dawn-head">
                             <p className="dawn-mono dawn-kicker">02 / experience</p>
                             <h2 id="exp-title">Where I've worked.</h2>
@@ -197,25 +285,25 @@ export default function DawnSite() {
                             ))}
                         </ol>
                     </div>
-                </Chapter>
+                </section>
 
-                <Chapter id="stack" scene="aurora" labelledBy="stack-title">
+                <section id="stack" aria-labelledby="stack-title" className="dawn-wrap dawn-section">
                     <div className="dawn-head">
                         <p className="dawn-mono dawn-kicker">03 / stack</p>
                         <h2 id="stack-title">Tools of the trade.</h2>
                     </div>
-                    <div className="dawn-cards dawn-cards--3">
+                    <div className="dawn-cards">
                         {STACK.map(([k, lines]) => (
-                            <div key={k} className="dawn-glass dawn-stack">
+                            <div key={k} className="dawn-glass dawn-stack dawn-glow">
                                 <h3 className="dawn-mono">{k}</h3>
                                 <p>{lines[0]}<br />{lines[1]}</p>
                             </div>
                         ))}
                     </div>
-                </Chapter>
+                </section>
 
-                <Chapter id="contact" scene="coast" labelledBy="contact-title">
-                    <div className="dawn-glass dawn-panel dawn-contact">
+                <section id="contact" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
                         <p className="dawn-mono dawn-kicker">04 / contact</p>
                         <h2 id="contact-title">Let's build something that holds up.</h2>
                         <p className="dawn-soft dawn-contact-lede">Happy to talk about systems software, C++ and Python work, and tooling for defense programs.</p>
@@ -225,16 +313,16 @@ export default function DawnSite() {
                             <a href={LINKEDIN} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Linkedin />LinkedIn</a>
                         </div>
                     </div>
-                </Chapter>
+                </section>
             </main>
 
             <footer className="dawn-wrap dawn-footer dawn-mono">
                 <span>© {new Date().getFullYear()} Gaven Robertson · gavenrobertson.dev</span>
                 <span>
                     scenes:{' '}
-                    {Object.values(SCENES).map((s, i, all) => (
+                    {SCENES.map((s, i) => (
                         <span key={s.slug}>
-                            <a href={`https://ascii.rest/${s.slug}/`} target="_blank" rel="noopener noreferrer">{s.name}</a>{i < all.length - 1 ? ', ' : ''}
+                            <a href={`https://ascii.rest/${s.slug}/`} target="_blank" rel="noopener noreferrer">{s.name}</a>{i < SCENES.length - 1 ? ', ' : ''}
                         </span>
                     ))}
                     {' '}by @bas3line · MIT
