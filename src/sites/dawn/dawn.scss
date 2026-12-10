@@ -28,6 +28,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 .dawn {
     position: relative;
     min-height: 100vh;
+    overflow-x: clip; // the side arrows rest partly off screen
     background: $ground;
     color: $ink;
     font-family: 'Geist', 'Inter', system-ui, sans-serif;
@@ -61,7 +62,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
         pointer-events: none;
         background:
             radial-gradient(ellipse 70% 32% at 50% 100%, #{glow(a, 16)}, transparent 70%),
-            linear-gradient(180deg, rgba(9, 12, 24, .55) 0%, rgba(9, 12, 24, 0) 18%, rgba(9, 12, 24, 0) 50%, rgba(9, 12, 24, .6) 80%);
+            linear-gradient(180deg, rgba(9, 12, 24, .8) 0%, rgba(9, 12, 24, .35) 12%, rgba(9, 12, 24, 0) 24%, rgba(9, 12, 24, 0) 50%, rgba(9, 12, 24, .6) 80%);
     }
     // Fade the band itself out, so the page's aura shows through with no seam.
     -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
@@ -76,6 +77,18 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 }
 .dawn-band-canvas, .dawn-mask { position: absolute; display: block; max-width: none; }
 .dawn-mask { image-rendering: pixelated; }
+// Bloom: a blurred copy of the scene screened back over it, so the light spreads
+// past the dots and the cell grid reads softer, while the dots stay sharp.
+.dawn-bloom {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    backdrop-filter: blur(9px) saturate(1.5) brightness(1.15);
+    -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(1.15);
+    mix-blend-mode: screen;
+    opacity: .6;
+}
 
 // A slow aura in the scene's colours behind everything below the band.
 .dawn-aura {
@@ -119,7 +132,13 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     padding-block: 28px;
 }
 .dawn-brand {
-    text-shadow: 0 1px 10px $ground, 0 0 3px $ground;
+    padding: 4px 18px 4px 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(190, 198, 226, .2);
+    background: rgba(9, 12, 24, .66);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .6);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -143,13 +162,29 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     font-weight: 500;
     color: $pink;
 }
-.dawn-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 14px; }
+// Glass pills keep the header readable over whichever scene is behind it.
+.dawn-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 26px;
+    padding: 4px 4px 4px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(190, 198, 226, .2);
+    background: rgba(9, 12, 24, .66);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .6);
+    font-size: 14px;
+}
 .dawn .dawn-navlink {
-    padding: 10px 0;
-    color: #BEC6E2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #E4E8F5;
     text-shadow: 0 1px 10px $ground, 0 0 3px $ground;
     text-decoration: none;
-    &:hover { color: $ink; }
+    &:hover { color: var(--glow-b); }
 }
 
 // ---------- buttons
@@ -180,7 +215,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     background: rgba(9, 12, 24, .4);
     &:hover { color: $ink; border-color: $pink; }
 }
-.dawn .dawn-btn--sm { min-height: 44px; padding: 0 18px; font-size: 14px; background: rgba(9, 12, 24, .55); }
+.dawn .dawn-btn--sm { min-height: 40px; padding: 0 18px; font-size: 14px; background: #{glow(a, 16)}; border-color: #{glow(a, 45)}; }
 
 // ---------- hero
 .dawn-hero {
@@ -196,23 +231,52 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     gap: 48px;
     padding-block: calc(var(--band) * var(--start)) 72px;
 }
-// The scene's name and number, quiet, just above the intro card on the right.
-.dawn .dawn-scene-name {
+// The scene's name and a dot per scene, on a small glass pill above the intro card.
+.dawn-scenes {
     position: absolute;
     right: 32px;
-    top: calc(var(--band) * var(--start) - 48px);
+    top: calc(var(--band) * var(--start) - 60px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 18px;
+    border-radius: 999px;
+    border: 1px solid $line;
+    background: rgba(9, 12, 24, .62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 13px;
+}
+.dawn .dawn-scene-name {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
     min-height: 44px;
-    font-size: 12px;
-    color: rgba(222, 226, 240, .6);
+    margin-right: 6px;
+    color: rgba(222, 226, 240, .85);
     text-decoration: none;
-    text-shadow: 0 1px 8px $ground, 0 0 2px $ground;
-    transition: color .3s;
     &:hover { color: $ink; }
 }
-.dawn-scene-count { color: var(--glow-b); text-shadow: 0 0 10px #{glow(b, 60)}; }
+.dawn-dots { display: flex; }
+.dawn-dot {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(222, 226, 240, .35);
+        transition: background .3s, box-shadow .3s, transform .3s;
+    }
+    &:hover span { background: rgba(222, 226, 240, .75); }
+    &[aria-pressed='true'] span { background: var(--glow-b); box-shadow: 0 0 10px var(--glow-b), 0 0 22px #{glow(a, 70)}; transform: scale(1.3); }
+    &:focus-visible { outline: 2px solid var(--glow-b); outline-offset: -8px; border-radius: 8px; }
+}
 
 // Edge arrows: a faint hairline chevron at each side of the scene that wakes up,
 // slides in and glows in the scene's colours when the pointer is over the top.
@@ -448,11 +512,13 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 @media (max-width: 640px) {
     .dawn-wrap { padding-inline: 20px; }
     .dawn-header { padding-block: 20px; }
-    .dawn-nav { gap: 4px 20px; }
+    .dawn-nav { gap: 0 14px; padding-left: 16px; font-size: 13px; }
+    .dawn .dawn-btn--sm { padding: 0 14px; font-size: 13px; }
     .dawn-band-layer { --ax: var(--ax-sm); }
     .dawn-hero { --band: 52svh; --start: .56; }
     .dawn-hero-in { padding-bottom: 56px; }
-    .dawn .dawn-scene-name { right: 20px; }
+    .dawn-scenes { right: 20px; padding-left: 14px; }
+    .dawn-dot { width: 20px; }
     .dawn .dawn-arrow { top: calc(var(--band) * .42); width: 48px; height: 96px; }
     .dawn-section { padding-top: 64px; &::before { left: 20px; right: 20px; } }
     .dawn-intro { padding: 28px 24px; }
@@ -471,7 +537,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 }
 
 @media print {
-    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scene-name { display: none; }
+    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes { display: none; }
     .dawn-hero-in { padding-top: 32px; }
     .dawn-header { position: static; }
     .dawn { background: #fff; color: #000; }

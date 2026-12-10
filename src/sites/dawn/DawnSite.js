@@ -86,10 +86,12 @@ const Icon = {
 // crops it (axSm on phones); glow is the pair of colours the rest of the page takes on.
 const SCENES = [
     { slug: 'alpine-dawn', ground: '#090c18', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
-    { slug: 'kyoto-dusk', ground: '#0b0a16', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, glow: ['#E58FB8', '#FFB36B'], label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
-    { slug: 'lantern-lake', ground: '#04060d', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .5, glow: ['#FFA84D', '#FFD98A'], label: 'Sky lanterns rising over a still mountain lake' },
     { slug: 'aurora-fjord', ground: '#05080f', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    { slug: 'earthrise', ground: '#030408', name: 'earthrise', load: () => import('ascii.rest/pieces/earthrise'), ax: .5, axSm: .7, ay: .45, glow: ['#6FA8FF', '#D6E4FF'], label: 'The Earth rising over the grey, cratered surface of the moon' },
+    { slug: 'night-highway', ground: '#07080f', name: 'night highway', load: () => import('./pieces/night-highway'), ax: .5, axSm: .55, ay: .45, glow: ['#E0766A', '#FFC477'], label: 'A desert highway at dusk, rushing toward the mountains and last light' },
     { slug: 'night-coast', ground: '#080b12', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .5, glow: ['#8FB4FF', '#FFE08A'], label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
+    { slug: 'volcano-night', ground: '#070405', name: 'volcano night', load: () => import('./pieces/volcano-night'), ax: .5, axSm: .5, ay: .5, glow: ['#F77A18', '#FFB244'], label: 'A volcano erupting at night, lava rivers and an ash plume full of lightning' },
+    { slug: 'lantern-lake', ground: '#04060d', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .5, glow: ['#FFA84D', '#FFD98A'], label: 'Sky lanterns rising over a still mountain lake' },
 ];
 const ROTATE_MS = 14000;
 
@@ -165,6 +167,7 @@ function HeroScenes({ index, bandRef }) {
                     </div>
                 );
             })}
+            <div className="dawn-bloom" aria-hidden="true" />
         </div>
     );
 }
@@ -250,9 +253,16 @@ export default function DawnSite() {
                         <Chevron flip />
                     </button>
                     <div className="dawn-wrap dawn-hero-in">
-                        <a href={`https://ascii.rest/${scene.slug}/`} target="_blank" rel="noopener noreferrer" className="dawn-scene-name dawn-mono">
-                            <span className="dawn-scene-count">{String(index + 1).padStart(2, '0')} / {String(SCENES.length).padStart(2, '0')}</span>{scene.name}
-                        </a>
+                        <div className="dawn-scenes dawn-mono">
+                            <a href={`https://ascii.rest/${scene.slug}/`} target="_blank" rel="noopener noreferrer" className="dawn-scene-name">{scene.name}</a>
+                            <div className="dawn-dots" role="group" aria-label="Background scene">
+                                {SCENES.map((s, i) => (
+                                    <button key={s.slug} type="button" className="dawn-dot" aria-label={`Show ${s.name}`} aria-pressed={i === index} onClick={() => pick(i)}>
+                                        <span />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                         <div className="dawn-glass dawn-intro">
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
                             <h1 id="hero-title">Systems software, built to hold up.</h1>
