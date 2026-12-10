@@ -109,13 +109,6 @@ const EXPERIENCE = [
     ['Education', 'M.S. Computer Science · Arizona State University', 'In progress, 2026 — 2028: software security, applied cryptography, network security, and software verification and testing. B.S. Computer Science, Oregon State University, 2024 (Bernie Reed Scholarship).'],
 ];
 
-// How I work: three short principles, numbered like the Lit site's.
-const HOW = [
-    ['Learn the mission first', 'Sit with the people who will use it, then build around how they actually work.'],
-    ['Automate the toil', 'If a setup takes hours by hand, script it, test it and get it down to seconds.'],
-    ['Build security in', 'Tests and checks run in the pipeline on every change, not as a last step.'],
-];
-
 const PRACTICE = [
     ['delivery', 'CI/CD, DevSecOps, Agile'],
     ['backend', 'REST APIs, auth, SQL'],
@@ -557,15 +550,6 @@ export default function DawnSite() {
                         <p className="dawn-mono dawn-kicker">04 / stack</p>
                         <h2 id="stack-title">Tools of the trade.</h2>
                     </div>
-                    <ol className="dawn-how">
-                        {HOW.map(([t, b], i) => (
-                            <li key={t} className="dawn-glass dawn-glow">
-                                <span className="dawn-mono dawn-how-n">0{i + 1}</span>
-                                <h3>{t}</h3>
-                                <p className="dawn-soft">{b}</p>
-                            </li>
-                        ))}
-                    </ol>
                     <div className="dawn-kit">
                         <div>
                             <h3 className="dawn-mono dawn-label">languages & platforms</h3>

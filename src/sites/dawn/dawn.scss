@@ -703,23 +703,13 @@ $duck: #F3D54E;
 }
 .dawn-when { flex: 0 0 170px; padding-top: 4px; font-size: 13px; color: $blue; }
 
-// ---------- stack, laid out like the Lit site's: how I work, then the kit
-.dawn-how, .dawn-tools { margin: 0; padding: 0; list-style: none; }
-.dawn-how {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 16px;
-    margin-top: 36px;
-    li { padding: 26px; border-radius: 18px; }
-    h3 { margin-top: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
-    p { margin-top: 6px; }
-}
-.dawn-how-n { font-size: 13px; color: var(--glow-b); text-shadow: 0 0 12px #{glow(b, 55)}; }
+// ---------- stack, laid out like the Lit site's: tool tiles beside ruled lists
+.dawn-tools { margin: 0; padding: 0; list-style: none; }
 .dawn-kit {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
     gap: 48px;
-    margin-top: 56px;
+    margin-top: 36px;
     align-items: start;
 }
 .dawn-label {
