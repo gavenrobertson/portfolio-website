@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SITES } from "../siteConfig";
 import { createPortalScene } from "./portalScene";
+import PixelOrb from "./PixelOrb";
 import "./portal.scss";
 
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,6 +13,8 @@ const idle = () => new Promise((resolve) => (
 ));
 const preload = (key) => SITES[key].load().catch(() => null);
 
+// Dawn's first scene, until the page says which one is showing.
+const DAWN_GLOW = ['#F2A08F', '#FFC887'];
 const DEFAULT_COLORS = { ring: '#B4F25A', bright: '#B4F25A', deep: '#2E8BA8', core: '#F4FFE0' };
 // Mix two #RRGGBB colours, `t` of the way from a to b.
 const mix = (a, b, t) => {
@@ -63,6 +66,17 @@ export default function SitePortal({ versions, current, onTravel }) {
     const [warping, setWarping] = useState(false);
     const [open, setOpen] = useState(false);
     const [geo, setGeo] = useState(() => layout(versions.length));
+    // On Dawn, the colours of the scene showing now: [a, b].
+    const [glow, setGlow] = useState(() => window.__dawnGlow || DAWN_GLOW);
+    const dawn = current === 'dawn';
+
+    useEffect(() => {
+        if (!dawn) return undefined;
+        setGlow(window.__dawnGlow || DAWN_GLOW);
+        const onGlow = (e) => setGlow(e.detail);
+        window.addEventListener('dawn:glow', onGlow);
+        return () => window.removeEventListener('dawn:glow', onGlow);
+    }, [dawn]);
 
     useEffect(() => {
         const scene = createPortalScene(canvasRef.current, { still: reducedMotion() });
@@ -88,16 +102,17 @@ export default function SitePortal({ versions, current, onTravel }) {
             return undefined;
         }
         scene.setPixels(window.innerWidth < 640 ? 2.5 : 3);
-        const apply = (glow, instant) => {
-            if (!glow) return;
-            const [a, b] = glow;
-            scene.setColors({ ring: b, bright: a, deep: mix(a, '#090C18', 0.55), core: mix(b, '#FFFFFF', 0.55) }, instant);
-        };
-        apply(window.__dawnGlow, true);
-        const onGlow = (e) => apply(e.detail);
-        window.addEventListener('dawn:glow', onGlow);
-        return () => window.removeEventListener('dawn:glow', onGlow);
+        return undefined;
     }, [current, webgl]);
+
+    const instantColors = useRef(true);
+    useEffect(() => {
+        const scene = sceneRef.current;
+        if (!scene || !dawn) return;
+        const [a, b] = glow;
+        scene.setColors({ ring: b, bright: a, deep: mix(a, '#090C18', 0.55), core: mix(b, '#FFFFFF', 0.55) }, instantColors.current);
+        instantColors.current = false;
+    }, [dawn, glow, webgl]);
 
     const setHover = (on) => sceneRef.current && sceneRef.current.setHover(on);
 
@@ -221,11 +236,13 @@ export default function SitePortal({ versions, current, onTravel }) {
 
     const { r, points } = geo;
     const ticks = Array.from({ length: 19 }, (_, i) => -5 + i * 5);
+    const tint = dawn ? { '--tm-a': glow[0], '--tm-b': glow[1] } : undefined;
+    const dot = (rad, deg) => at(rad, deg).split(' ').map(Number);
 
     return (
         <>
-            <div className={`tm-scrim${open ? ' is-open' : ''}`} aria-hidden="true" onClick={() => close(false)}/>
-            <div className={`site-portal${open ? ' is-open' : ''}`}>
+            <div className={`tm-scrim${open ? ' is-open' : ''}${dawn ? ' is-dawn' : ''}`} style={tint} aria-hidden="true" onClick={() => close(false)}/>
+            <div className={`site-portal${open ? ' is-open' : ''}${dawn ? ' is-dawn' : ''}`} style={tint}>
                 <span className="site-portal__label" aria-hidden="true">Time machine</span>
                 <div className="site-portal__dock">
                     <div
@@ -239,14 +256,29 @@ export default function SitePortal({ versions, current, onTravel }) {
                             if (open && to && !e.currentTarget.contains(to) && to !== buttonRef.current) close(false);
                         }}
                     >
-                        <svg className="tm-arc" width="1" height="1" aria-hidden="true">
-                            <path d={`M ${at(r, -12)} A ${r} ${r} 0 0 1 ${at(r, 92)}`} pathLength="1" />
-                            <g className="tm-ticks">
-                                {ticks.map((d) => (
-                                    <path key={d} d={`M ${at(r - 34, d)} L ${at(r - (d % 25 === 0 ? 48 : 41), d)}`} />
-                                ))}
-                            </g>
-                        </svg>
+                        {dawn ? (
+                            // Dawn: the dial in dots, like the scenes behind it.
+                            <svg className="tm-arc tm-arc--dots" width="1" height="1" aria-hidden="true" shapeRendering="crispEdges">
+                                <path d={`M ${at(r, -12)} A ${r} ${r} 0 0 1 ${at(r, 92)}`} />
+                                <g className="tm-ticks">
+                                    {ticks.map((d) => {
+                                        const big = d % 25 === 0;
+                                        const [x, y] = dot(r - (big ? 41 : 38), d);
+                                        const s = big ? 4 : 3;
+                                        return <rect key={d} x={Math.round(x - s / 2)} y={Math.round(y - s / 2)} width={s} height={s} />;
+                                    })}
+                                </g>
+                            </svg>
+                        ) : (
+                            <svg className="tm-arc" width="1" height="1" aria-hidden="true">
+                                <path d={`M ${at(r, -12)} A ${r} ${r} 0 0 1 ${at(r, 92)}`} pathLength="1" />
+                                <g className="tm-ticks">
+                                    {ticks.map((d) => (
+                                        <path key={d} d={`M ${at(r - 34, d)} L ${at(r - (d % 25 === 0 ? 48 : 41), d)}`} />
+                                    ))}
+                                </g>
+                            </svg>
+                        )}
                         {versions.map((key, i) => {
                             const site = SITES[key];
                             const here = key === current;
@@ -271,11 +303,17 @@ export default function SitePortal({ versions, current, onTravel }) {
                                             <span className="tm-name">{site.label}</span>
                                             <span className="tm-blurb">{here ? 'You are here' : site.blurb}</span>
                                         </span>
-                                        <span className="tm-orb" style={{ '--ground': ground, '--accent': accent }}>
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                                {GLYPHS[key] || GLYPHS.classic}
-                                            </svg>
-                                        </span>
+                                        {dawn ? (
+                                            <span className="tm-orb tm-orb--pixel">
+                                                <PixelOrb name={key} color={here ? glow[0] : glow[1]} />
+                                            </span>
+                                        ) : (
+                                            <span className="tm-orb" style={{ '--ground': ground, '--accent': accent }}>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                                    {GLYPHS[key] || GLYPHS.classic}
+                                                </svg>
+                                            </span>
+                                        )}
                                     </span>
                                 </button>
                             );
