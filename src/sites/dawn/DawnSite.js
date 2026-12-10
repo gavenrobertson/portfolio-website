@@ -4,6 +4,9 @@ import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
 import BuildMask from "./BuildMask";
 import ProjectShot from "./ProjectShot";
+import PixelIcon from "./PixelIcon";
+import PixelDuck from "./PixelDuck";
+import { TOOLS } from "./tools";
 import { shots } from "./projects";
 import "./dawn.scss";
 
@@ -106,10 +109,23 @@ const EXPERIENCE = [
     ['Education', 'M.S. Computer Science · Arizona State University', 'In progress, 2026 — 2028: software security, applied cryptography, network security, and software verification and testing. B.S. Computer Science, Oregon State University, 2024 (Bernie Reed Scholarship).'],
 ];
 
-const STACK = [
-    ['languages', ['C++ · Rust · Go · Python', 'Java · SQL · TypeScript']],
-    ['practice', ['CI/CD · DevSecOps · Agile', 'Testing · REST APIs · Auth']],
-    ['clearance & certs', ['Active TS/SCI · CJIS', 'Security+ · Network+ (in progress)']],
+// How I work: three short principles, numbered like the Lit site's.
+const HOW = [
+    ['Learn the mission first', 'Sit with the people who will use it, then build around how they actually work.'],
+    ['Automate the toil', 'If a setup takes hours by hand, script it, test it and get it down to seconds.'],
+    ['Build security in', 'Tests and checks run in the pipeline on every change, not as a last step.'],
+];
+
+const PRACTICE = [
+    ['delivery', 'CI/CD, DevSecOps, Agile'],
+    ['backend', 'REST APIs, auth, SQL'],
+    ['quality', 'Unit and integration tests, sanitizers'],
+];
+
+const CERTS = [
+    ['clearance', 'Active TS/SCI'],
+    ['certified', 'CJIS'],
+    ['in progress', 'Security+, Network+'],
 ];
 
 const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -130,6 +146,26 @@ const Icon = {
         </svg>
     ),
 };
+
+function ToolTile({ t }) {
+    const [ref, active, handlers] = useReveal();
+    return (
+        <li ref={ref} className={`dawn-glass dawn-tool${active ? ' is-active' : ''}`} style={{ '--c': t.color }} {...handlers}>
+            <PixelIcon path={t.path} color={t.color} active={active} />
+            <span>{t.label}</span>
+        </li>
+    );
+}
+
+function WebfootPond() {
+    const [ref, active, handlers] = useReveal();
+    return (
+        <div ref={ref} className={`dawn-pond${active ? ' is-active' : ''}`} {...handlers}>
+            <span className="dawn-rip" aria-hidden="true" /><span className="dawn-rip dawn-rip--b" aria-hidden="true" /><span className="dawn-rip dawn-rip--c" aria-hidden="true" />
+            <PixelDuck active={active} />
+        </div>
+    );
+}
 
 // The scenes, from ascii.rest, in the order they rotate through the top of the page.
 // ax/ay is the point of the piece (0-1 across, 0-1 down) kept in view when the band
@@ -264,7 +300,10 @@ function useRotation(count) {
 // A project card. Its picture starts as the scene-style dot grid and clears
 // while the card is hovered or focused; on touch screens, while the card is
 // near the middle of the view.
-function ProjectCard({ w }) {
+// Pixel art on this page goes clear while the mouse is over it or it has focus.
+// Touch screens have no hover, so there it goes clear while it sits in the
+// middle band of the screen.
+function useReveal() {
     const ref = useRef(null);
     const [hover, setHover] = useState(false);
     const [seen, setSeen] = useState(false);
@@ -277,15 +316,23 @@ function ProjectCard({ w }) {
         return () => io.disconnect();
     }, []);
 
+    const handlers = {
+        onPointerEnter: (e) => { if (e.pointerType === 'mouse') setHover(true); },
+        onPointerLeave: () => setHover(false),
+        onFocus: () => setHover(true),
+        onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); },
+    };
+    return [ref, hover || seen, handlers];
+}
+
+function ProjectCard({ w }) {
+    const [ref, active, handlers] = useReveal();
+
     return (
-        <article ref={ref} className="dawn-glass dawn-card dawn-glow"
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }}
-            onPointerLeave={() => setHover(false)}
-            onFocus={() => setHover(true)}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHover(false); }}>
+        <article ref={ref} className="dawn-glass dawn-card dawn-glow" {...handlers}>
             {w.shot && (
                 <div className={`dawn-card-shot${w.pixelated ? ' is-pixel-art' : ''}`}>
-                    <ProjectShot src={w.shot} alt={w.alt} active={hover || seen} />
+                    <ProjectShot src={w.shot} alt={w.alt} active={active} />
                 </div>
             )}
             <div className="dawn-card-body">
@@ -494,12 +541,12 @@ export default function DawnSite() {
                 </section>
 
                 <section id="webfoot" aria-labelledby="webfoot-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-side dawn-glow">
-                        <div>
+                    <div className="dawn-glass dawn-panel dawn-wf dawn-glow">
+                        <WebfootPond />
+                        <div className="dawn-wf-body">
                             <p className="dawn-mono dawn-kicker">03 / on the side</p>
                             <h2 id="webfoot-title">Webfoot Software Studio.</h2>
-                        </div>
-                        <div className="dawn-side-body">
+                            <p className="dawn-wf-tag">Hand-built websites, on the side.</p>
                             <p className="dawn-soft">Webfoot is a small studio I run as a side business: websites for local businesses and organizations, from the first design through build and hosting. It keeps my design and full-stack skills sharp, but it's a hobby, not my career. Engineering is my full-time focus.</p>
                             <a href="https://webfootsoftware.com" className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer">webfootsoftware.com <span aria-hidden="true">↗</span></a>
                         </div>
@@ -511,13 +558,32 @@ export default function DawnSite() {
                         <p className="dawn-mono dawn-kicker">04 / stack</p>
                         <h2 id="stack-title">Tools of the trade.</h2>
                     </div>
-                    <div className="dawn-cards">
-                        {STACK.map(([k, lines]) => (
-                            <div key={k} className="dawn-glass dawn-stack dawn-glow">
-                                <h3 className="dawn-mono">{k}</h3>
-                                <p>{lines[0]}<br />{lines[1]}</p>
-                            </div>
+                    <ol className="dawn-how">
+                        {HOW.map(([t, b], i) => (
+                            <li key={t} className="dawn-glass dawn-glow">
+                                <span className="dawn-mono dawn-how-n">0{i + 1}</span>
+                                <h3>{t}</h3>
+                                <p className="dawn-soft">{b}</p>
+                            </li>
                         ))}
+                    </ol>
+                    <div className="dawn-kit">
+                        <div>
+                            <h3 className="dawn-mono dawn-label">languages & platforms</h3>
+                            <ul className="dawn-tools">
+                                {TOOLS.map((t) => <ToolTile key={t.id} t={t} />)}
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="dawn-mono dawn-label">practice</h3>
+                            <dl className="dawn-rows">
+                                {PRACTICE.map(([k, v]) => <div key={k}><dt className="dawn-mono">{k}</dt><dd>{v}</dd></div>)}
+                            </dl>
+                            <h3 className="dawn-mono dawn-label">clearance & certs</h3>
+                            <dl className="dawn-rows">
+                                {CERTS.map(([k, v]) => <div key={k}><dt className="dawn-mono">{k}</dt><dd>{v}</dd></div>)}
+                            </dl>
+                        </div>
                     </div>
                 </section>
 

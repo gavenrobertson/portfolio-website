@@ -587,22 +587,60 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     .dawn & a:hover { color: var(--glow-b); }
 }
 .dawn-more-tech { font-size: 13px; color: $blue; }
-// Webfoot, kept to one panel: a side business, not the main act.
-.dawn-side {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px 48px;
-    > div:first-child { flex: 1 1 260px; }
-    h2 { margin-top: 10px; font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; }
+// Webfoot, kept to one panel (a side business, not the main act), laid out like
+// the Lit site's: the duck on its pond beside the words. The duck is drawn in
+// glowing dots and goes clear on hover.
+$duck: #FFE45E;
+.dawn-wf {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 48px;
+    align-items: center;
 }
-.dawn-side-body {
-    flex: 999 1 480px;
+.dawn-pond {
+    position: relative;
+    min-height: clamp(300px, 32vw, 420px);
+    border-radius: 18px;
+    background: radial-gradient(ellipse 60% 40% at 50% 74%, rgba(255, 228, 94, .1), transparent 70%), rgba(12, 11, 6, .72);
+    border: 1px solid rgba(255, 228, 94, .16);
+    overflow: hidden;
+}
+.dawn-duck {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(280px, 64%);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    canvas { filter: drop-shadow(0 0 3px rgba(255, 228, 94, .95)) drop-shadow(0 0 18px rgba(255, 228, 94, .55)); }
+    img { filter: drop-shadow(0 0 4px rgba(255, 228, 94, .9)) drop-shadow(0 0 22px rgba(255, 228, 94, .45)); }
+}
+// Ripples on the pond, in dots.
+.dawn-rip {
+    position: absolute;
+    left: 50%;
+    top: 78%;
+    width: 300px;
+    height: 56px;
+    margin: -28px 0 0 -150px;
+    border-radius: 50%;
+    border: 2px dotted rgba(255, 228, 94, .55);
+    opacity: 0;
+    animation: dawn-rip 3.6s ease-out infinite;
+}
+.dawn-rip--b { animation-delay: 1.2s; }
+.dawn-rip--c { animation-delay: 2.4s; }
+@keyframes dawn-rip { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.dawn-wf-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 22px;
-    p { max-width: 640px; font-size: 18px; }
+    gap: 18px;
+    h2 { font-size: clamp(30px, 3vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
+    p.dawn-soft { max-width: 560px; font-size: 18px; }
 }
+.dawn-wf-tag { margin-top: -4px; font-size: 20px; font-weight: 500; color: $duck; text-shadow: 0 0 18px rgba(255, 228, 94, .4); }
 // "Open to new opportunities", above the intro.
 .dawn-open {
     display: flex;
@@ -681,11 +719,67 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 }
 .dawn-when { flex: 0 0 170px; padding-top: 4px; font-size: 13px; color: $blue; }
 
-.dawn-stack {
-    flex: 1 1 300px;
-    padding: 28px;
-    h3 { margin-bottom: 16px; font-size: 14px; font-weight: 500; color: $pink; }
-    p { font-size: 22px; line-height: 1.5; font-weight: 500; }
+// ---------- stack, laid out like the Lit site's: how I work, then the kit
+.dawn-how, .dawn-tools { margin: 0; padding: 0; list-style: none; }
+.dawn-how {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin-top: 36px;
+    li { padding: 26px; border-radius: 18px; }
+    h3 { margin-top: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+    p { margin-top: 6px; }
+}
+.dawn-how-n { font-size: 13px; color: var(--glow-b); text-shadow: 0 0 12px #{glow(b, 55)}; }
+.dawn-kit {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 48px;
+    margin-top: 56px;
+    align-items: start;
+}
+.dawn-label {
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $pink;
+}
+.dawn .dawn-rows + .dawn-label { margin-top: 36px; }
+.dawn-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+.dawn-tool {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: border-color .25s, box-shadow .25s, transform .25s;
+    &.is-active { border-color: color-mix(in srgb, var(--c, #{$ink}) 40%, transparent); }
+}
+// Brand marks: square pixels with a glow, clear on hover (see PixelIcon).
+.dawn-pixicon {
+    position: relative;
+    flex: none;
+    width: 33px; // 11 cells of 3px
+    height: 33px;
+    canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .15s; }
+    canvas { image-rendering: pixelated; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 55%, transparent)); }
+    svg { opacity: 0; padding: 3px; }
+    &.is-clear canvas { opacity: 0; }
+    &.is-clear svg { opacity: 1; }
+}
+.dawn-rows {
+    margin: 0;
+    border-bottom: 1px solid $line;
+    > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 13px 0; border-top: 1px solid $line; }
+    dt { font-size: 13px; color: $blue; padding-top: 2px; }
+    dd { margin: 0; font-weight: 500; }
 }
 
 .dawn-contact {
@@ -745,12 +839,18 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     .dawn-lede { font-size: 17px; }
     .dawn-card-body { padding: 22px 24px 26px; }
     .dawn-more { padding: 22px 24px; li { grid-template-columns: 1fr; gap: 2px; } }
-    .dawn-side-body p { font-size: 17px; }
+    .dawn-wf-body p.dawn-soft { font-size: 17px; }
+    .dawn-pond { min-height: 260px; }
+    .dawn-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dawn-tool { padding: 0 12px; gap: 10px; }
     .dawn-card-top { flex-wrap: wrap; }
     .dawn-panel, .dawn-contact { padding: 28px 24px; }
     .dawn-exp { gap: 28px; }
-    .dawn-stack p { font-size: 20px; }
     .dawn-footer { padding-bottom: 112px; } // clear of the time machine button
+}
+
+@media (max-width: 900px) {
+    .dawn-wf, .dawn-kit { grid-template-columns: 1fr; gap: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -758,6 +858,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
     .dawn-menu-panel { animation: none; }
     .dawn-open span { animation: none; }
+    .dawn-rip { animation: none; opacity: .35; }
 }
 
 @media print {
