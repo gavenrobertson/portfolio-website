@@ -643,7 +643,6 @@ $duck: #F3D54E;
     font-size: 13px;
     text-decoration: none;
     transition: background .2s, border-color .2s, color .2s;
-    em { font-style: normal; color: rgba(166, 242, 201, .72); }
     svg { opacity: .7; transition: transform .2s, opacity .2s; }
     .dawn &:hover { background: rgba(110, 231, 168, .16); border-color: rgba(110, 231, 168, .6); color: #C9F8DE; }
     .dawn &:hover svg { opacity: 1; transform: translateX(3px); }
@@ -808,7 +807,6 @@ $duck: #F3D54E;
 
 // ---------- phones: same page, tighter padding
 @media (max-width: 640px) {
-    .dawn-open em { display: none; }
     .dawn-wrap { padding-inline: 20px; }
     .dawn-header { padding-block: 16px; &.is-scrolled { padding-block: 10px; } }
     .dawn-brand { padding: 0 18px; }

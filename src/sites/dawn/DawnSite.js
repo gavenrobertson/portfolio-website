@@ -497,7 +497,7 @@ export default function DawnSite() {
                             </div>
                         </div>
                         <div ref={introRef} className="dawn-glass dawn-intro">
-                            <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<em> · remote, huntsville or anywhere</em><Icon.Arrow /></a>
+                            <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<Icon.Arrow /></a>
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci</p>
                             <h1 id="hero-title">Hi, I'm Gaven. <span>I build software.</span></h1>
                             <p className="dawn-lede">I'm a software engineer at BESPIN, building mission software in Rust and C++ for AFSOC. This is my portfolio: the projects I've built, from C++ engines to open-source network tools and web apps, and where I've worked.</p>
