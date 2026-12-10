@@ -7,6 +7,7 @@ import ProjectShot from "./ProjectShot";
 import PixelIcon from "./PixelIcon";
 import PixelDuck from "./PixelDuck";
 import { TOOLS } from "./tools";
+import portrait from "./gaven.webp";
 import { shots } from "./projects";
 import "./dawn.scss";
 
@@ -318,6 +319,15 @@ function useReveal() {
     return [ref, hover || seen, handlers];
 }
 
+function ContactPhoto() {
+    const [ref, active, handlers] = useReveal();
+    return (
+        <div ref={ref} className={`dawn-contact-photo${active ? ' is-active' : ''}`} {...handlers}>
+            <ProjectShot src={portrait} alt="Gaven Robertson" position="center center" active={active} />
+        </div>
+    );
+}
+
 function ProjectCard({ w }) {
     const [ref, active, handlers] = useReveal();
 
@@ -600,6 +610,8 @@ export default function DawnSite() {
 
                 <section id="contact" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
                     <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
+                        <ContactPhoto />
+                        <div className="dawn-contact-body">
                         <p className="dawn-mono dawn-kicker">05 / contact</p>
                         <h2 id="contact-title">Open to new opportunities.</h2>
                         <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I'm especially interested in systems work in C++ and Rust, secure delivery pipelines and software for defense programs. Reach out and let's talk.</p>
@@ -607,6 +619,7 @@ export default function DawnSite() {
                             <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
                             <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
                             <a href={LINKEDIN} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Linkedin />LinkedIn</a>
+                        </div>
                         </div>
                     </div>
                 </section>
