@@ -346,6 +346,8 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     position: relative;
     --band: min(50vw, 860px);
     --start: .5;
+    // Where the intro card starts; DawnSite lifts it on short windows.
+    --top: var(--hero-top, calc(var(--band) * var(--start)));
 }
 .dawn-hero-in {
     position: relative;
@@ -353,13 +355,13 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     display: flex;
     flex-direction: column;
     gap: 48px;
-    padding-block: calc(var(--band) * var(--start)) 72px;
+    padding-block: var(--top) 72px;
 }
 // The scene's name and a dot per scene, on a small glass pill above the intro card.
 .dawn-scenes {
     position: absolute;
     right: 32px;
-    top: calc(var(--band) * var(--start) - 60px);
+    top: calc(var(--top) - 60px);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -455,7 +457,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     display: flex;
     flex-direction: column;
     gap: 24px;
-    h1 { font-size: clamp(42px, 5.4vw, 72px); line-height: 1.04; font-weight: 600; letter-spacing: -.035em; }
+    h1 { font-size: clamp(42px, 5.4vw, 72px); line-height: 1.04; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
 }
 .dawn-kicker { font-size: 14px; color: var(--glow-b); text-shadow: 0 0 14px #{glow(b, 55)}; }
 .dawn-lede { max-width: 600px; font-size: 19px; color: #D6DBEE; }
@@ -820,7 +822,53 @@ $duck: #F3D54E;
     .dawn-card-top { flex-wrap: wrap; }
     .dawn-panel, .dawn-contact { padding: 28px 24px; }
     .dawn-exp { gap: 28px; }
-    .dawn-footer { padding-bottom: 112px; } // clear of the time machine button
+    .dawn-footer { padding-bottom: 96px; } // clear of the time machine button
+
+    // Tighter rhythm: less air between sections and a smaller section heading.
+    .dawn-section { padding-top: 52px; gap: 28px; }
+    .dawn-head h2 { font-size: clamp(30px, 8.6vw, 38px); }
+    .dawn-intro h1 { font-size: clamp(38px, 11vw, 46px); }
+    .dawn-hero-in { gap: 28px; padding-bottom: 40px; }
+    // The three facts as one compact list instead of three tall boxes.
+    .dawn-facts {
+        gap: 0;
+        @include glass(.66, 8px);
+        border-radius: 14px;
+        > div {
+            flex: 1 1 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            + div { border-top: 1px solid $line; }
+        }
+        dd { margin-top: 0; text-align: right; }
+    }
+    .dawn-timeline li { padding: 18px 0; }
+    .dawn-rows > div { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+    // Bigger tap targets for the small text links.
+    .dawn-card-links { gap: 0 22px; a { display: inline-flex; align-items: center; min-height: 44px; } }
+    .dawn-more-name a { display: inline-block; padding-block: 8px; }
+    .dawn-footer { line-height: 2.3; }
+}
+
+// Narrower windows: keep the scene picker clear of the right edge arrow.
+@media (min-width: 641px) and (max-width: 1180px) {
+    .dawn-scenes { right: 80px; }
+}
+
+// Short laptop windows: a tighter intro, so it fits above the fold.
+@media (min-width: 641px) and (max-height: 820px) {
+    .dawn-intro { padding: 30px 40px; gap: 18px; }
+    .dawn-intro h1 { font-size: clamp(40px, min(5.4vw, 7.4vh), 72px); }
+    .dawn-lede { font-size: 17px; }
+    .dawn-open { margin-bottom: 6px; }
 }
 
 @media (max-width: 900px) {

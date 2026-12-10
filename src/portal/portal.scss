@@ -374,6 +374,8 @@ $dawn-ink: #FDFAF6;
 }
 
 @media (max-width: 639px) {
+    // A smaller machine on Dawn phones, so it covers less of the page.
+    .site-portal.is-dawn .site-portal__button { width: 64px; height: 64px; }
     .site-portal.is-dawn {
         .tm-orb--pixel { width: 42px; height: 42px; }
         .is-here .tm-name::after { color: var(--tm-a); }

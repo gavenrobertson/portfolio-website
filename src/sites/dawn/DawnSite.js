@@ -1,5 +1,5 @@
 import * as alpineDawn from "ascii.rest/pieces/alpine-dawn";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
 import BuildMask from "./BuildMask";
@@ -27,10 +27,10 @@ const WORK = [
         status: 'Professional',
         tone: 'gold',
         title: 'Mission software for AFSOC',
-        text: "Automated sortie router configuration, cutting setup from hours, days or even weeks down to seconds. Now engineering a configurable field hub that puts operators' on-body equipment, such as tactical radios, under a single point of control.",
+        text: "Mission software in Rust and C++ for Air Force Special Operations Command. Now engineering a configurable field hub that puts operators' on-body equipment, such as tactical radios, under a single point of control.",
         stack: ['Rust', 'C++', 'CI/CD', 'DevSecOps'],
         shot: shots.bespin,
-        alt: 'Illustration of a field hub linking a radio, router, tablet, antenna and laptop, with router setup going from hours to seconds',
+        alt: 'Illustration of a field hub linking a radio, router, tablet, antenna and laptop',
     },
     {
         id: 'avaldur',
@@ -101,7 +101,7 @@ const MORE = [
 ];
 
 const EXPERIENCE = [
-    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust and C++; automated sortie router configuration from hours to seconds; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
+    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust and C++; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
     ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
     ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
@@ -395,10 +395,37 @@ function trackGlow(e) {
 
 // Dawn: ascii.rest scenes take turns across the top of the page, and the glows
 // through the rest of it take on the colours of whichever one is showing.
+// On a laptop-sized window the intro card, which starts partway down the scene,
+// can run off the bottom of the first screen. Lift it just enough to end above
+// the fold, but never up under the header. Phones scroll the card in as usual.
+const HERO_MIN_TOP = 156;
+function useHeroFit() {
+    const hero = useRef(null);
+    const intro = useRef(null);
+    useLayoutEffect(() => {
+        const fit = () => {
+            const h = hero.current;
+            const card = intro.current;
+            if (!h || !card) return;
+            if (window.innerWidth <= 640) { h.style.removeProperty('--hero-top'); return; }
+            const natural = Math.min(window.innerWidth * 0.5, 860) * 0.5; // --band * --start
+            const room = window.innerHeight - card.offsetHeight - 32;
+            h.style.setProperty('--hero-top', `${Math.round(Math.max(HERO_MIN_TOP, Math.min(natural, room)))}px`);
+        };
+        fit();
+        const ro = new ResizeObserver(fit);
+        if (intro.current) ro.observe(intro.current);
+        window.addEventListener('resize', fit);
+        return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
+    }, []);
+    return [hero, intro];
+}
+
 export default function DawnSite() {
     const [index, pick, bandRef] = useRotation(SCENES.length);
     const scene = SCENES[index];
     const header = useHeader();
+    const [heroRef, introRef] = useHeroFit();
 
     // Tell the time machine which colours to wear.
     useEffect(() => {
@@ -449,7 +476,7 @@ export default function DawnSite() {
             </header>
 
             <main>
-                <section aria-labelledby="hero-title" className="dawn-hero">
+                <section ref={heroRef} aria-labelledby="hero-title" className="dawn-hero">
                     <HeroScenes index={index} bandRef={bandRef} />
                     <button type="button" className="dawn-arrow dawn-arrow--prev" aria-label={`Previous scene: ${SCENES[(index + SCENES.length - 1) % SCENES.length].name}`} onClick={() => pick((index + SCENES.length - 1) % SCENES.length)}>
                         <Chevron />
@@ -468,11 +495,11 @@ export default function DawnSite() {
                                 ))}
                             </div>
                         </div>
-                        <div className="dawn-glass dawn-intro">
+                        <div ref={introRef} className="dawn-glass dawn-intro">
                             <p className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities</p>
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci · montgomery, al</p>
                             <h1 id="hero-title">Systems software, built to hold up.</h1>
-                            <p className="dawn-lede">I build mission software in Rust and C++ for AFSOC at BESPIN, where I automated sortie router setup from hours down to seconds. On my own time I build C++ engines, open-source network tools and web apps.</p>
+                            <p className="dawn-lede">I build mission software in Rust and C++ for AFSOC at BESPIN, including a field hub that puts operators' gear under one point of control. On my own time I build C++ engines, open-source network tools and web apps.</p>
                             <div className="dawn-actions">
                                 <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
                                 <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
