@@ -32,7 +32,7 @@ $mono: 'Geist Mono', ui-monospace, monospace;
     border: 1px solid rgba(255, 255, 255, .13);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025) 55%, rgba(255, 255, 255, .05)),
-        rgba(9, 12, 24, .3);
+        #{'rgb(9 12 24 / var(--tint, .3))'};
     backdrop-filter: blur(22px) saturate(1.8) brightness(.82);
     -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(.82);
     box-shadow:
@@ -149,49 +149,50 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 .dawn-glass { @include glass(.8); border-radius: 18px; }
 
 // ---------- header
+// Fixed, so it stays put at the top and then follows the page down. It lets
+// clicks through its empty middle; only the pills and the menu take them.
 .dawn-header {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 2;
+    z-index: 30;
+    padding-block: 28px;
+    pointer-events: none;
+    transition: padding .35s cubic-bezier(.2, .8, .2, 1);
+    &.is-scrolled { padding-block: 12px; }
+    &.is-scrolled, &.is-open { --tint: .6; }
+}
+.dawn-header-in {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px 32px;
-    padding-block: 28px;
+    gap: 16px;
+    > * { pointer-events: auto; }
 }
 .dawn-brand {
-    padding: 4px 18px 4px 4px;
-    border-radius: 999px;
-    @include clear-glass;
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    font-weight: 600;
-    font-size: 17px;
-    letter-spacing: -.01em;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    @include clear-glass;
     text-decoration: none;
     .dawn & { color: $ink; }
 }
-.dawn-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    background: rgba(9, 12, 24, .5);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .08);
-}
-// 3px per cell keeps the pixels crisp at any screen density.
-.dawn-mark-gr {
-    width: 30px;
-    height: 18px;
-    overflow: visible;
-    filter: drop-shadow(0 0 5px #{glow(a, 55)});
+// Wordmark in the nav's type (Geist Mono), with ".dev" in the colour of
+// whichever scene is showing.
+.dawn-logo {
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: -.01em;
+    line-height: 1;
+    white-space: nowrap;
+    color: $ink;
+    > span {
+        color: var(--glow-b);
+        text-shadow: 0 0 14px #{glow(b, 45)};
+    }
 }
 .dawn-nav {
     display: flex;
@@ -218,6 +219,87 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
         background: rgba(255, 255, 255, .09);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
     }
+}
+
+// Phone menu: the links, then the scene picker.
+.dawn-burger {
+    display: none;
+    place-content: center;
+    gap: 5px;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border-radius: 999px;
+    @include clear-glass;
+    color: $ink;
+    cursor: pointer;
+    span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s;
+    }
+    &[aria-expanded='true'] {
+        span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        span:nth-child(2) { opacity: 0; }
+        span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    }
+}
+.dawn-menu { margin-top: 10px; pointer-events: auto; }
+.dawn-menu-panel {
+    --tint: .78;
+    padding: 10px;
+    border-radius: 24px;
+    @include clear-glass;
+    animation: dawn-menu-in .28s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes dawn-menu-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.dawn-menu-links {
+    display: grid;
+    a:not(.dawn-btn) {
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        text-decoration: none;
+        .dawn & { color: $ink; }
+        &:hover, &:focus-visible { background: rgba(255, 255, 255, .07); }
+    }
+    .dawn-btn { justify-content: center; margin: 8px 4px 4px; }
+}
+.dawn-menu-scenes {
+    margin-top: 10px;
+    padding: 14px 4px 4px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    p { margin: 0 10px 10px; font-size: 12px; color: var(--glow-b); }
+    ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .08);
+        background: rgba(255, 255, 255, .04);
+        color: #E4E8F5;
+        font: 500 13px 'Geist Mono', ui-monospace, monospace;
+        text-align: left;
+        cursor: pointer;
+        &[aria-pressed='true'] { border-color: #{glow(b, 60)}; background: #{glow(a, 16)}; color: #fff; }
+    }
+}
+.dawn-swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--b), var(--a));
+    box-shadow: 0 0 10px var(--a);
 }
 
 // ---------- buttons
@@ -390,6 +472,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 
 // ---------- sections, each opened by a glowing horizon line
 .dawn-section {
+    scroll-margin-top: 80px; // clear of the fixed header
     position: relative;
     display: flex;
     flex-direction: column;
@@ -553,17 +636,15 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 // ---------- phones: same page, tighter padding
 @media (max-width: 640px) {
     .dawn-wrap { padding-inline: 20px; }
-    .dawn-header { padding-block: 20px; }
-    .dawn-nav { gap: 0; padding-left: 4px; font-size: 13px; }
-    .dawn .dawn-navlink { padding: 0 10px; }
-    .dawn .dawn-btn--sm { margin-left: 2px; padding: 0 14px; font-size: 13px; }
+    .dawn-header { padding-block: 16px; &.is-scrolled { padding-block: 10px; } }
+    .dawn-brand { padding: 0 18px; }
+    .dawn-logo { font-size: 14px; }
+    // The links and the scene picker move into the menu.
+    .dawn-nav, .dawn-scenes, .dawn .dawn-arrow { display: none; }
+    .dawn-burger { display: grid; }
     .dawn-band-layer { --ax: var(--ax-sm); }
     .dawn-hero { --band: 52svh; --start: .56; }
     .dawn-hero-in { padding-bottom: 56px; }
-    .dawn-scenes { right: 52px; padding-left: 14px; }
-    .dawn-dot { width: 20px; }
-    // Arrows flank the scene pill, clear of its dots and of the header above.
-    .dawn .dawn-arrow { top: calc(var(--band) * var(--start) - 38px); width: 44px; height: 64px; }
     .dawn-section { padding-top: 64px; &::before { left: 20px; right: 20px; } }
     .dawn-intro { padding: 28px 24px; }
     .dawn-lede { font-size: 17px; }
@@ -577,11 +658,12 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
     .dawn-aura::before, .dawn-aura::after { animation: none; }
-    .dawn .dawn-arrow, .dawn .dawn-arrow svg { transition: none; }
+    .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
+    .dawn-menu-panel { animation: none; }
 }
 
 @media print {
-    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes { display: none; }
+    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes, .dawn-burger, .dawn-menu { display: none; }
     .dawn-hero-in { padding-top: 32px; }
     .dawn-header { position: static; }
     .dawn { background: #fff; color: #000; }

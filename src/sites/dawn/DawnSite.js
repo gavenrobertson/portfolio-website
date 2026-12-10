@@ -63,30 +63,6 @@ const STACK = [
 ];
 
 const svg = { 'aria-hidden': true, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
-// The "gr" mark, drawn on a 10×6 pixel grid like the scenes' cells. Each row
-// steps from the scene's light colour down to its warm one, so it follows the
-// background as the scenes rotate. The favicon draws the same grid.
-const MARK = [
-    '.####.#.##',
-    '#...#.##..',
-    '#...#.#...',
-    '.####.#...',
-    '....#.#...',
-    '####......',
-];
-const MARK_CELLS = MARK.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? [x, y] : null)).filter(Boolean));
-
-function Mark() {
-    return (
-        <svg className="dawn-mark-gr" viewBox="0 0 10 6" shapeRendering="crispEdges" aria-hidden="true">
-            {MARK_CELLS.map(([x, y]) => (
-                <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"
-                    style={{ fill: `color-mix(in srgb, var(--glow-b) ${100 - y * 20}%, var(--glow-a))` }} />
-            ))}
-        </svg>
-    );
-}
-
 const Icon = {
     Down: () => <svg {...svg} width="16" height="16"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>,
     Github: () => (
@@ -235,6 +211,41 @@ function useRotation(count) {
     return [index, setIndex, bandRef];
 }
 
+// The header sits still at the top of the page, then follows as a compact bar
+// once the page scrolls. On phones its links and the scene picker live in a menu.
+function useHeader() {
+    const [scrolled, setScrolled] = useState(false);
+    const [open, setOpen] = useState(false);
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 24);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); ref.current?.querySelector('.dawn-burger')?.focus(); } };
+        const onDown = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+        const wide = window.matchMedia('(min-width: 641px)');
+        const onWide = () => { if (wide.matches) setOpen(false); };
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onDown);
+        wide.addEventListener?.('change', onWide);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('pointerdown', onDown);
+            wide.removeEventListener?.('change', onWide);
+        };
+    }, [open]);
+
+    return { scrolled, open, setOpen, ref };
+}
+
+const NAV = [['#work', 'work'], ['#experience', 'experience'], ['#stack', 'stack']];
+
 // Cards light up where the pointer is, in the current scene's colour.
 function trackGlow(e) {
     const card = e.target.closest?.('.dawn-glow');
@@ -249,22 +260,48 @@ function trackGlow(e) {
 export default function DawnSite() {
     const [index, pick, bandRef] = useRotation(SCENES.length);
     const scene = SCENES[index];
+    const header = useHeader();
+    const close = () => header.setOpen(false);
 
     return (
         <div id="top" className="dawn" style={{ '--glow-a': scene.glow[0], '--glow-b': scene.glow[1] }} onPointerMove={trackGlow}>
             <div className="dawn-aura" aria-hidden="true" />
 
-            <header className="dawn-wrap dawn-header">
-                <a href="#top" className="dawn-brand">
-                    <span className="dawn-mark"><Mark /></span>
-                    <span>Gaven Robertson</span>
-                </a>
-                <nav aria-label="Primary" className="dawn-nav dawn-mono">
-                    <a href="#work" className="dawn-navlink">work</a>
-                    <a href="#experience" className="dawn-navlink">experience</a>
-                    <a href="#stack" className="dawn-navlink">stack</a>
-                    <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm">contact</a>
-                </nav>
+            <header ref={header.ref} className={`dawn-header${header.scrolled ? ' is-scrolled' : ''}${header.open ? ' is-open' : ''}`}>
+                <div className="dawn-wrap dawn-header-in">
+                    <a href="#top" className="dawn-brand" aria-label="gavenrobertson.dev, back to top" onClick={close}>
+                        <span className="dawn-logo dawn-mono" aria-hidden="true">gavenrobertson<span>.dev</span></span>
+                    </a>
+                    <nav aria-label="Primary" className="dawn-nav dawn-mono">
+                        {NAV.map(([href, label]) => <a key={href} href={href} className="dawn-navlink">{label}</a>)}
+                        <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm">contact</a>
+                    </nav>
+                    <button type="button" className="dawn-burger" aria-expanded={header.open} aria-controls="dawn-menu"
+                        aria-label={header.open ? 'Close menu' : 'Open menu'} onClick={() => header.setOpen((o) => !o)}>
+                        <span /><span /><span />
+                    </button>
+                </div>
+                <div id="dawn-menu" className="dawn-wrap dawn-menu" hidden={!header.open}>
+                    <div className="dawn-menu-panel">
+                        <nav aria-label="Menu" className="dawn-menu-links">
+                            {NAV.map(([href, label]) => <a key={href} href={href} onClick={close}>{label}</a>)}
+                            <a href="#contact" className="dawn-btn dawn-btn--solid" onClick={close}>Get in touch</a>
+                        </nav>
+                        <div className="dawn-menu-scenes" role="group" aria-labelledby="dawn-menu-bg">
+                            <p id="dawn-menu-bg" className="dawn-mono">background</p>
+                            <ul>
+                                {SCENES.map((s, i) => (
+                                    <li key={s.slug}>
+                                        <button type="button" aria-pressed={i === index} onClick={() => { pick(i); close(); }}>
+                                            <span className="dawn-swatch" style={{ '--a': s.glow[0], '--b': s.glow[1] }} aria-hidden="true" />
+                                            {s.name}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </header>
 
             <main>
