@@ -72,12 +72,10 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     position: absolute;
     inset: 0;
     container-type: size;
-    background: $ground;
-    opacity: 0;
-    transition: opacity 1.6s ease;
-    &.is-shown { opacity: 1; }
+    &.is-waiting { opacity: 0; } // loading, or waiting for the last scene to leave
 }
-.dawn-band-canvas { position: absolute; display: block; max-width: none; }
+.dawn-band-canvas, .dawn-mask { position: absolute; display: block; max-width: none; }
+.dawn-mask { image-rendering: pixelated; }
 
 // A slow aura in the scene's colours behind everything below the band.
 .dawn-aura {
@@ -121,6 +119,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     padding-block: 28px;
 }
 .dawn-brand {
+    text-shadow: 0 1px 10px $ground, 0 0 3px $ground;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -148,6 +147,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 .dawn .dawn-navlink {
     padding: 10px 0;
     color: #BEC6E2;
+    text-shadow: 0 1px 10px $ground, 0 0 3px $ground;
     text-decoration: none;
     &:hover { color: $ink; }
 }
@@ -196,51 +196,69 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     gap: 48px;
     padding-block: calc(var(--band) * var(--start)) 72px;
 }
-// Scene name and a dot per scene, just above the intro card on the right.
-.dawn-scenes {
+// The scene's name and number, quiet, just above the intro card on the right.
+.dawn .dawn-scene-name {
     position: absolute;
     right: 32px;
-    top: calc(var(--band) * var(--start) - 56px);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 6px 0 16px;
-    border-radius: 999px;
-    border: 1px solid $line;
-    background: rgba(9, 12, 24, .6);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-size: 12px;
-}
-.dawn .dawn-scene-name {
+    top: calc(var(--band) * var(--start) - 48px);
     display: inline-flex;
     align-items: center;
+    gap: 12px;
     min-height: 44px;
-    color: rgba(222, 226, 240, .75);
+    font-size: 12px;
+    color: rgba(222, 226, 240, .6);
     text-decoration: none;
+    text-shadow: 0 1px 8px $ground, 0 0 2px $ground;
+    transition: color .3s;
     &:hover { color: $ink; }
 }
-.dawn-dots { display: flex; }
-.dawn-dot {
+.dawn-scene-count { color: var(--glow-b); text-shadow: 0 0 10px #{glow(b, 60)}; }
+
+// Edge arrows: a faint hairline chevron at each side of the scene that wakes up,
+// slides in and glows in the scene's colours when the pointer is over the top.
+.dawn .dawn-arrow {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--band) * .3);
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 44px;
+    width: 64px;
+    height: 132px;
     padding: 0;
     border: 0;
+    border-radius: 999px;
     background: none;
+    color: rgba(253, 250, 246, .5);
     cursor: pointer;
-    span {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: rgba(222, 226, 240, .35);
-        transition: background .3s, box-shadow .3s, transform .3s;
+    opacity: .28;
+    translate: 0 -50%;
+    transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1), color .3s;
+    &--prev { left: 8px; transform: translateX(-10px); }
+    &--next { right: 8px; transform: translateX(10px); }
+    // A soft column of light behind the chevron.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 6px 14px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, #{glow(a, 30)}, transparent 75%);
+        opacity: 0;
+        transition: opacity .35s;
     }
-    &:hover span { background: rgba(222, 226, 240, .7); }
-    &[aria-pressed='true'] span { background: var(--glow-b); box-shadow: 0 0 10px var(--glow-b), 0 0 22px #{glow(a, 70)}; transform: scale(1.25); }
-    &:focus-visible { outline: 2px solid var(--glow-b); outline-offset: -6px; border-radius: 8px; }
+    svg { position: relative; transition: transform .35s cubic-bezier(.2, .8, .2, 1), filter .35s; }
+    &:hover, &:focus-visible {
+        color: var(--glow-b);
+        &::before { opacity: 1; }
+        svg { filter: drop-shadow(0 0 6px var(--glow-b)) drop-shadow(0 0 14px #{glow(a, 80)}); }
+    }
+    &--prev:hover svg { transform: translateX(-4px); }
+    &--next:hover svg { transform: translateX(4px); }
+    &:active svg { transform: scale(.9); }
+    &:focus-visible { outline: 1px solid var(--glow-b); outline-offset: -4px; }
 }
+.dawn-hero:hover .dawn-arrow, .dawn .dawn-arrow:focus-visible { opacity: 1; transform: none; }
+@media (hover: none) { .dawn .dawn-arrow { opacity: .6; transform: none; } }
+
 .dawn-intro {
     @include glass(.52, 10px);
     max-width: 760px;
@@ -434,7 +452,8 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     .dawn-band-layer { --ax: var(--ax-sm); }
     .dawn-hero { --band: 52svh; --start: .56; }
     .dawn-hero-in { padding-bottom: 56px; }
-    .dawn-scenes { right: 12px; }
+    .dawn .dawn-scene-name { right: 20px; }
+    .dawn .dawn-arrow { top: calc(var(--band) * .42); width: 48px; height: 96px; }
     .dawn-section { padding-top: 64px; &::before { left: 20px; right: 20px; } }
     .dawn-intro { padding: 28px 24px; }
     .dawn-lede { font-size: 17px; }
@@ -448,11 +467,11 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
     .dawn-aura::before, .dawn-aura::after { animation: none; }
-    .dawn-band-layer { transition: none; }
+    .dawn .dawn-arrow, .dawn .dawn-arrow svg { transition: none; }
 }
 
 @media print {
-    .dawn-band, .dawn-aura, .dawn-scenes { display: none; }
+    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scene-name { display: none; }
     .dawn-hero-in { padding-top: 32px; }
     .dawn-header { position: static; }
     .dawn { background: #fff; color: #000; }

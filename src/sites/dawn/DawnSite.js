@@ -2,6 +2,7 @@ import * as alpineDawn from "ascii.rest/pieces/alpine-dawn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
+import BuildMask from "./BuildMask";
 import "./dawn.scss";
 
 const GITHUB = 'https://github.com/gavenrobertson';
@@ -84,14 +85,13 @@ const Icon = {
 // ax/ay is the point of the piece (0-1 across, 0-1 down) kept in view when the band
 // crops it (axSm on phones); glow is the pair of colours the rest of the page takes on.
 const SCENES = [
-    { slug: 'alpine-dawn', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
-    { slug: 'kyoto-dusk', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, glow: ['#E58FB8', '#FFB36B'], label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
-    { slug: 'lantern-lake', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .5, glow: ['#FFA84D', '#FFD98A'], label: 'Sky lanterns rising over a still mountain lake' },
-    { slug: 'aurora-fjord', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
-    { slug: 'night-coast', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .5, glow: ['#8FB4FF', '#FFE08A'], label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
+    { slug: 'alpine-dawn', ground: '#090c18', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
+    { slug: 'kyoto-dusk', ground: '#0b0a16', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, glow: ['#E58FB8', '#FFB36B'], label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
+    { slug: 'lantern-lake', ground: '#04060d', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .5, glow: ['#FFA84D', '#FFD98A'], label: 'Sky lanterns rising over a still mountain lake' },
+    { slug: 'aurora-fjord', ground: '#05080f', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    { slug: 'night-coast', ground: '#080b12', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .5, glow: ['#8FB4FF', '#FFE08A'], label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
 ];
 const ROTATE_MS = 14000;
-const FADE_MS = 1600;
 
 // Covers the band like a background photo, keeping the scene's (ax, ay) at the
 // band's centre across and fy of the way down, without showing past its edges.
@@ -102,23 +102,37 @@ const COVER = {
     top: `clamp(calc(100cqh - 0.5 * ${W}), calc(var(--fy) * 100cqh - var(--ay) * 0.5 * ${W}), 0px)`,
 };
 
-// The band across the top of the page. A new scene mounts under the old one, fades
-// in once it has drawn, and the old one is then stopped, so at most two run at once.
+const MASK = { ...COVER, aspectRatio: '2 / 1' };
+const stillPlease = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// Once nothing is leaving, a loaded scene that is waiting can start to build.
+function advance(ls) {
+    if (ls.some((l) => l.phase === 'leaving')) return ls;
+    return ls.map((l) => (l.phase === 'waiting' && l.ready ? { ...l, phase: 'building' } : l));
+}
+
+// The band across the top of the page. Changing scene takes the showing one down
+// into its ground, then builds the next one up in its place (see BuildMask); at
+// most two scenes run at once.
 function HeroScenes({ index, bandRef }) {
-    const [layers, setLayers] = useState(() => [{ id: 0, i: index, shown: true }]);
+    const [layers, setLayers] = useState(() => [{ id: 0, i: index, phase: 'waiting', ready: false }]);
     const nextId = useRef(1);
+    const [still] = useState(stillPlease);
 
     useEffect(() => {
-        setLayers((ls) => (ls[ls.length - 1].i === index ? ls : [...ls.slice(-1), { id: nextId.current++, i: index, shown: false }]));
+        setLayers((ls) => {
+            if (ls[ls.length - 1].i === index) return ls;
+            const leaving = ls.filter((l) => l.phase === 'leaving');
+            const current = ls.filter((l) => l.phase === 'shown' || l.phase === 'building').pop();
+            if (current) leaving.push({ ...current, phase: 'leaving' });
+            return [...leaving, { id: nextId.current++, i: index, phase: 'waiting', ready: false }];
+        });
     }, [index]);
 
-    const ready = useCallback((id) => {
-        setLayers((ls) => ls.map((l) => (l.id === id ? { ...l, shown: true } : l)));
-        setTimeout(() => setLayers((ls) => {
-            const k = ls.findIndex((l) => l.id === id);
-            return k > 0 ? ls.slice(k) : ls;
-        }), FADE_MS + 100);
-    }, []);
+    const ready = useCallback((id) => setLayers((ls) => advance(ls.map((l) => (l.id === id ? { ...l, ready: true } : l)))), []);
+    const finished = useCallback((id, phase) => setLayers((ls) => (phase === 'leaving'
+        ? advance(ls.filter((l) => l.id !== id))
+        : ls.map((l) => (l.id === id ? { ...l, phase: 'shown' } : l)))), []);
 
     return (
         <div className="dawn-band" ref={bandRef}>
@@ -127,23 +141,39 @@ function HeroScenes({ index, bandRef }) {
                 return (
                     <div
                         key={l.id}
-                        className={`dawn-band-layer${l.shown ? ' is-shown' : ''}`}
+                        className={`dawn-band-layer is-${l.phase}`}
                         style={{ '--ax-wide': s.ax, '--ax-sm': s.axSm, '--ay': s.ay, '--fy': s.fy ?? .55 }}
                     >
                         <AsciiScene
                             piece={s.piece}
                             load={s.load}
-                            onReady={l.shown ? undefined : () => ready(l.id)}
+                            onReady={l.ready ? undefined : () => ready(l.id)}
                             className="dawn-band-canvas"
                             style={COVER}
                             label={`Animated ASCII art: ${s.label}`}
                         />
+                        {l.phase !== 'shown' && (
+                            <BuildMask
+                                phase={l.phase}
+                                ground={s.ground}
+                                glow={s.glow}
+                                style={MASK}
+                                instant={still}
+                                onDone={() => finished(l.id, l.phase)}
+                            />
+                        )}
                     </div>
                 );
             })}
         </div>
     );
 }
+
+const Chevron = ({ flip }) => (
+    <svg viewBox="0 0 24 72" width="18" height="54" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+        <path d="M17 6 L6 36 L17 66" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
 
 // Moves the next scene in every so often, but only while the band is on screen and
 // the tab is visible, and never on its own for visitors who prefer reduced motion.
@@ -213,17 +243,16 @@ export default function DawnSite() {
             <main>
                 <section aria-labelledby="hero-title" className="dawn-hero">
                     <HeroScenes index={index} bandRef={bandRef} />
+                    <button type="button" className="dawn-arrow dawn-arrow--prev" aria-label={`Previous scene: ${SCENES[(index + SCENES.length - 1) % SCENES.length].name}`} onClick={() => pick((index + SCENES.length - 1) % SCENES.length)}>
+                        <Chevron />
+                    </button>
+                    <button type="button" className="dawn-arrow dawn-arrow--next" aria-label={`Next scene: ${SCENES[(index + 1) % SCENES.length].name}`} onClick={() => pick((index + 1) % SCENES.length)}>
+                        <Chevron flip />
+                    </button>
                     <div className="dawn-wrap dawn-hero-in">
-                        <div className="dawn-scenes dawn-mono">
-                            <a href={`https://ascii.rest/${scene.slug}/`} target="_blank" rel="noopener noreferrer" className="dawn-scene-name">{scene.name}</a>
-                            <div className="dawn-dots" role="group" aria-label="Background scene">
-                                {SCENES.map((s, i) => (
-                                    <button key={s.slug} type="button" className="dawn-dot" aria-label={`Show ${s.name}`} aria-pressed={i === index} onClick={() => pick(i)}>
-                                        <span />
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        <a href={`https://ascii.rest/${scene.slug}/`} target="_blank" rel="noopener noreferrer" className="dawn-scene-name dawn-mono">
+                            <span className="dawn-scene-count">{String(index + 1).padStart(2, '0')} / {String(SCENES.length).padStart(2, '0')}</span>{scene.name}
+                        </a>
                         <div className="dawn-glass dawn-intro">
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
                             <h1 id="hero-title">Systems software, built to hold up.</h1>
