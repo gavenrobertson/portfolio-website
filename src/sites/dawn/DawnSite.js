@@ -79,128 +79,167 @@ const Icon = {
     ),
 };
 
-// Dawn: the whole page sits on the alpine dawn scene (ascii.rest), which stays
-// pinned behind the content while glass panels scroll over it.
+// The scenes, from ascii.rest. Each section opens on one; ax/ay is the point of the
+// piece (0-1 across, 0-1 down) kept in view when the band crops it, axSm on phones.
+const SCENES = {
+    dawn: { slug: 'alpine-dawn', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, label: 'Snow peaks catching first light above a still mountain lake' },
+    kyoto: { slug: 'kyoto-dusk', name: 'kyoto dusk', load: () => import('ascii.rest/pieces/kyoto-dusk'), ax: .5, axSm: .3, ay: .56, label: 'A pagoda at dusk behind a cherry tree lit by a stone lantern' },
+    lanterns: { slug: 'lantern-lake', name: 'lantern lake', load: () => import('ascii.rest/pieces/lantern-lake'), ax: .5, axSm: .5, ay: .45, label: 'Sky lanterns rising over a still mountain lake' },
+    aurora: { slug: 'aurora-fjord', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .36, label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    coast: { slug: 'night-coast', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .42, label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },
+};
+
+// Covers the band like a background photo, keeping the scene's (ax, ay) at the
+// band's centre across and fy of the way down, without showing past its edges.
+const W = 'max(100cqw, 200cqh)';
+const COVER = {
+    width: W,
+    left: `clamp(calc(100cqw - ${W}), calc(50cqw - var(--ax) * ${W}), 0px)`,
+    top: `clamp(calc(100cqh - 0.5 * ${W}), calc(var(--fy) * 100cqh - var(--ay) * 0.5 * ${W}), 0px)`,
+};
+
+function SceneBand({ scene }) {
+    const s = SCENES[scene];
+    return (
+        <div className="dawn-band" aria-hidden="true" style={{ '--ax-wide': s.ax, '--ax-sm': s.axSm, '--ay': s.ay, '--fy': s.fy ?? .5 }}>
+            <AsciiScene piece={s.piece} load={s.load} className="dawn-band-canvas" style={COVER} label={`Animated ASCII art: ${s.label}`} />
+        </div>
+    );
+}
+
+// A section that opens on its own scene, with its heading over the bottom of it.
+function Chapter({ id, scene, labelledBy, className = '', children }) {
+    return (
+        <section id={id} aria-labelledby={labelledBy} className={`dawn-chapter dawn-chapter--${scene}`}>
+            <SceneBand scene={scene} />
+            <div className={`dawn-wrap dawn-chapter-in ${className}`.trim()}>{children}</div>
+        </section>
+    );
+}
+
+// Dawn: the page walks from first light to night, one ascii.rest scene per section,
+// each running across the top of its section and scrolling away with it.
 export default function DawnSite() {
     return (
         <div id="top" className="dawn">
-            <div className="dawn-bg" aria-hidden="true">
-                <AsciiScene piece={alpineDawn} className="dawn-bg-canvas" label="Animated ASCII art of snow peaks at first light above a mountain lake" style={{ width: 'max(100cqw, 200cqh)' }} />
-                <div className="dawn-bg-dim" />
-            </div>
+            <header className="dawn-wrap dawn-header">
+                <a href="#top" className="dawn-brand">
+                    <span className="dawn-mark dawn-mono">gr_</span>
+                    <span>Gaven Robertson</span>
+                </a>
+                <nav aria-label="Primary" className="dawn-nav dawn-mono">
+                    <a href="#work" className="dawn-navlink">work</a>
+                    <a href="#experience" className="dawn-navlink">experience</a>
+                    <a href="#stack" className="dawn-navlink">stack</a>
+                    <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm">contact</a>
+                </nav>
+            </header>
 
-            <div className="dawn-page">
-                <header className="dawn-wrap dawn-header">
-                    <a href="#top" className="dawn-brand">
-                        <span className="dawn-mark dawn-mono">gr_</span>
-                        <span>Gaven Robertson</span>
-                    </a>
-                    <nav aria-label="Primary" className="dawn-nav dawn-mono">
-                        <a href="#work" className="dawn-navlink">work</a>
-                        <a href="#experience" className="dawn-navlink">experience</a>
-                        <a href="#stack" className="dawn-navlink">stack</a>
-                        <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm">contact</a>
-                    </nav>
-                </header>
-
-                <main>
-                    <section aria-labelledby="hero-title" className="dawn-wrap dawn-hero">
-                        <div className="dawn-glass dawn-intro">
-                            <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
-                            <h1 id="hero-title">Systems software, built to hold up.</h1>
-                            <p className="dawn-lede">I build mission tooling in C++, Rust and Go at BESPIN in support of AFSOC, and ship open-source desktop software through my own studio, Webfoot.</p>
-                            <div className="dawn-actions">
-                                <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
-                                <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
+            <main>
+                <Chapter scene="dawn" labelledBy="hero-title" className="dawn-hero">
+                    <div className="dawn-glass dawn-intro">
+                        <p className="dawn-mono dawn-kicker">&gt; software engineer · montgomery, al</p>
+                        <h1 id="hero-title">Systems software, built to hold up.</h1>
+                        <p className="dawn-lede">I build mission tooling in C++, Rust and Go at BESPIN in support of AFSOC, and ship open-source desktop software through my own studio, Webfoot.</p>
+                        <div className="dawn-actions">
+                            <a href="#work" className="dawn-btn dawn-btn--solid">See selected work<Icon.Down /></a>
+                            <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
+                        </div>
+                    </div>
+                    <dl className="dawn-facts dawn-mono">
+                        {FACTS.map(([k, v]) => (
+                            <div key={k} className="dawn-glass">
+                                <dt>{k}</dt>
+                                <dd>{v}</dd>
                             </div>
-                        </div>
-                        <dl className="dawn-facts dawn-mono">
-                            {FACTS.map(([k, v]) => (
-                                <div key={k} className="dawn-glass">
-                                    <dt>{k}</dt>
-                                    <dd>{v}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </section>
+                        ))}
+                    </dl>
+                </Chapter>
 
-                    <section id="work" aria-labelledby="work-title" className="dawn-wrap dawn-section">
+                <Chapter id="work" scene="kyoto" labelledBy="work-title">
+                    <div className="dawn-head">
+                        <p className="dawn-mono dawn-kicker">01 / selected work</p>
+                        <h2 id="work-title">What I'm building.</h2>
+                    </div>
+                    <div className="dawn-cards">
+                        {WORK.map((w) => (
+                            <article key={w.title} className="dawn-glass dawn-card">
+                                <div className="dawn-card-top dawn-mono">
+                                    <span>{w.tag}</span>
+                                    <span className={`dawn-status dawn-status--${w.tone}`}>{w.status}</span>
+                                </div>
+                                <h3>{w.title}</h3>
+                                <p>{w.text}</p>
+                                <ul className="dawn-tags dawn-mono">
+                                    {w.stack.map((t) => <li key={t}>{t}</li>)}
+                                </ul>
+                            </article>
+                        ))}
+                    </div>
+                </Chapter>
+
+                <Chapter id="experience" scene="lanterns" labelledBy="exp-title">
+                    <div className="dawn-glass dawn-panel dawn-exp">
                         <div className="dawn-head">
-                            <p className="dawn-mono dawn-kicker">01 / selected work</p>
-                            <h2 id="work-title">What I'm building.</h2>
+                            <p className="dawn-mono dawn-kicker">02 / experience</p>
+                            <h2 id="exp-title">Where I've worked.</h2>
+                            <p className="dawn-soft">From help desk to mission software, with frontend work and a studio of my own along the way.</p>
                         </div>
-                        <div className="dawn-cards">
-                            {WORK.map((w) => (
-                                <article key={w.title} className="dawn-glass dawn-card">
-                                    <div className="dawn-card-top dawn-mono">
-                                        <span>{w.tag}</span>
-                                        <span className={`dawn-status dawn-status--${w.tone}`}>{w.status}</span>
+                        <ol className="dawn-timeline">
+                            {EXPERIENCE.map(([when, role, text]) => (
+                                <li key={role}>
+                                    <span className="dawn-mono dawn-when">{when}</span>
+                                    <div>
+                                        <h3>{role}</h3>
+                                        <p className="dawn-soft">{text}</p>
                                     </div>
-                                    <h3>{w.title}</h3>
-                                    <p>{w.text}</p>
-                                    <ul className="dawn-tags dawn-mono">
-                                        {w.stack.map((s) => <li key={s}>{s}</li>)}
-                                    </ul>
-                                </article>
+                                </li>
                             ))}
-                        </div>
-                    </section>
+                        </ol>
+                    </div>
+                </Chapter>
 
-                    <section id="experience" aria-labelledby="exp-title" className="dawn-wrap dawn-section">
-                        <div className="dawn-glass dawn-panel dawn-exp">
-                            <div className="dawn-head">
-                                <p className="dawn-mono dawn-kicker">02 / experience</p>
-                                <h2 id="exp-title">Where I've worked.</h2>
-                                <p className="dawn-soft">From help desk to mission software, with frontend work and a studio of my own along the way.</p>
+                <Chapter id="stack" scene="aurora" labelledBy="stack-title">
+                    <div className="dawn-head">
+                        <p className="dawn-mono dawn-kicker">03 / stack</p>
+                        <h2 id="stack-title">Tools of the trade.</h2>
+                    </div>
+                    <div className="dawn-cards dawn-cards--3">
+                        {STACK.map(([k, lines]) => (
+                            <div key={k} className="dawn-glass dawn-stack">
+                                <h3 className="dawn-mono">{k}</h3>
+                                <p>{lines[0]}<br />{lines[1]}</p>
                             </div>
-                            <ol className="dawn-timeline">
-                                {EXPERIENCE.map(([when, role, text]) => (
-                                    <li key={role}>
-                                        <span className="dawn-mono dawn-when">{when}</span>
-                                        <div>
-                                            <h3>{role}</h3>
-                                            <p className="dawn-soft">{text}</p>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                    </section>
+                        ))}
+                    </div>
+                </Chapter>
 
-                    <section id="stack" aria-labelledby="stack-title" className="dawn-wrap dawn-section">
-                        <div className="dawn-head">
-                            <p className="dawn-mono dawn-kicker">03 / stack</p>
-                            <h2 id="stack-title">Tools of the trade.</h2>
+                <Chapter id="contact" scene="coast" labelledBy="contact-title">
+                    <div className="dawn-glass dawn-panel dawn-contact">
+                        <p className="dawn-mono dawn-kicker">04 / contact</p>
+                        <h2 id="contact-title">Let's build something that holds up.</h2>
+                        <p className="dawn-soft dawn-contact-lede">Happy to talk about systems software, C++ and Python work, and tooling for defense programs.</p>
+                        <div className="dawn-links dawn-mono">
+                            <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
+                            <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
+                            <a href={LINKEDIN} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Linkedin />LinkedIn</a>
                         </div>
-                        <div className="dawn-cards dawn-cards--3">
-                            {STACK.map(([k, lines]) => (
-                                <div key={k} className="dawn-glass dawn-stack">
-                                    <h3 className="dawn-mono">{k}</h3>
-                                    <p>{lines[0]}<br />{lines[1]}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
+                    </div>
+                </Chapter>
+            </main>
 
-                    <section id="contact" aria-labelledby="contact-title" className="dawn-wrap dawn-section dawn-section--last">
-                        <div className="dawn-glass dawn-panel dawn-contact">
-                            <p className="dawn-mono dawn-kicker">04 / contact</p>
-                            <h2 id="contact-title">Let's build something that holds up.</h2>
-                            <p className="dawn-soft dawn-contact-lede">Happy to talk about systems software, C++ and Python work, and tooling for defense programs.</p>
-                            <div className="dawn-links dawn-mono">
-                                <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
-                                <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
-                                <a href={LINKEDIN} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Linkedin />LinkedIn</a>
-                            </div>
-                        </div>
-                    </section>
-                </main>
-
-                <footer className="dawn-wrap dawn-footer dawn-mono">
-                    <span>© {new Date().getFullYear()} Gaven Robertson · gavenrobertson.dev</span>
-                    <span>background: <a href="https://ascii.rest/alpine-dawn/" target="_blank" rel="noopener noreferrer">alpine dawn</a> by @bas3line · MIT</span>
-                </footer>
-            </div>
+            <footer className="dawn-wrap dawn-footer dawn-mono">
+                <span>© {new Date().getFullYear()} Gaven Robertson · gavenrobertson.dev</span>
+                <span>
+                    scenes:{' '}
+                    {Object.values(SCENES).map((s, i, all) => (
+                        <span key={s.slug}>
+                            <a href={`https://ascii.rest/${s.slug}/`} target="_blank" rel="noopener noreferrer">{s.name}</a>{i < all.length - 1 ? ', ' : ''}
+                        </span>
+                    ))}
+                    {' '}by @bas3line · MIT
+                </span>
+            </footer>
         </div>
     );
 }
