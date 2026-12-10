@@ -588,9 +588,9 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
 }
 .dawn-more-tech { font-size: 13px; color: $blue; }
 // Webfoot, kept to one panel (a side business, not the main act), laid out like
-// the Lit site's: the duck on its pond beside the words. The duck is drawn in
-// glowing dots and goes clear on hover.
-$duck: #FFE45E;
+// the Lit site's: the Webfoot duck beside the words, drawn in glowing dots
+// that go clear on hover.
+$duck: #F3D54E;
 .dawn-wf {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -601,37 +601,21 @@ $duck: #FFE45E;
     position: relative;
     min-height: clamp(300px, 32vw, 420px);
     border-radius: 18px;
-    background: radial-gradient(ellipse 60% 40% at 50% 74%, rgba(255, 228, 94, .1), transparent 70%), rgba(12, 11, 6, .72);
-    border: 1px solid rgba(255, 228, 94, .16);
+    background: radial-gradient(circle at 50% 50%, rgba(243, 213, 78, .09), transparent 60%), rgba(12, 11, 6, .72);
+    border: 1px solid rgba(243, 213, 78, .16);
     overflow: hidden;
 }
 .dawn-duck {
     position: absolute;
     left: 50%;
-    top: 44%;
+    top: 50%;
     width: min(280px, 64%);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    canvas { filter: drop-shadow(0 0 3px rgba(255, 228, 94, .95)) drop-shadow(0 0 18px rgba(255, 228, 94, .55)); }
-    img { filter: drop-shadow(0 0 4px rgba(255, 228, 94, .9)) drop-shadow(0 0 22px rgba(255, 228, 94, .45)); }
+    canvas { filter: drop-shadow(0 0 3px rgba(243, 213, 78, .9)) drop-shadow(0 0 18px rgba(243, 213, 78, .5)); }
+    img { filter: drop-shadow(0 0 18px rgba(243, 213, 78, .35)); }
 }
-// Ripples on the pond, in dots.
-.dawn-rip {
-    position: absolute;
-    left: 50%;
-    top: 78%;
-    width: 300px;
-    height: 56px;
-    margin: -28px 0 0 -150px;
-    border-radius: 50%;
-    border: 2px dotted rgba(255, 228, 94, .55);
-    opacity: 0;
-    animation: dawn-rip 3.6s ease-out infinite;
-}
-.dawn-rip--b { animation-delay: 1.2s; }
-.dawn-rip--c { animation-delay: 2.4s; }
-@keyframes dawn-rip { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
 .dawn-wf-body {
     display: flex;
     flex-direction: column;
@@ -640,7 +624,7 @@ $duck: #FFE45E;
     h2 { font-size: clamp(30px, 3vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
     p.dawn-soft { max-width: 560px; font-size: 18px; }
 }
-.dawn-wf-tag { margin-top: -4px; font-size: 20px; font-weight: 500; color: $duck; text-shadow: 0 0 18px rgba(255, 228, 94, .4); }
+.dawn-wf-tag { margin-top: -4px; font-size: 20px; font-weight: 500; color: $duck; text-shadow: 0 0 18px rgba(243, 213, 78, .4); }
 // "Open to new opportunities", above the intro.
 .dawn-open {
     display: flex;
@@ -858,7 +842,6 @@ $duck: #FFE45E;
     .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
     .dawn-menu-panel { animation: none; }
     .dawn-open span { animation: none; }
-    .dawn-rip { animation: none; opacity: .35; }
 }
 
 @media print {

@@ -161,7 +161,6 @@ function WebfootPond() {
     const [ref, active, handlers] = useReveal();
     return (
         <div ref={ref} className={`dawn-pond${active ? ' is-active' : ''}`} {...handlers}>
-            <span className="dawn-rip" aria-hidden="true" /><span className="dawn-rip dawn-rip--b" aria-hidden="true" /><span className="dawn-rip dawn-rip--c" aria-hidden="true" />
             <PixelDuck active={active} />
         </div>
     );

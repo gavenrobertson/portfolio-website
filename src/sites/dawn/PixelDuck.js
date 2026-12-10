@@ -6,17 +6,16 @@ import { useEffect, useRef } from 'react';
 const G = 44; // cells across
 const MS = 650;
 
-// The duck from the Lit site, as markup so it can be rasterised. `w` is the
-// line weight: thicker for the dot version so thin lines still light cells.
-const duck = (w) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<path d="M6 30 C10 34 14 35 20 35 L40 35 C50 35 56 40 56 46 C56 53 49 57 40 57 L22 57 C13 57 7 51 7 42 C7 37 6 33 6 30 Z" fill="#0C0B06" stroke="#FFE45E" stroke-width="${w}" stroke-linejoin="round"/>
-<path d="M22 43 C28 47 36 47 42 42" fill="none" stroke="#FFE45E" stroke-width="${w}" stroke-linecap="round"/>
-<circle cx="40" cy="24" r="12" fill="#0C0B06" stroke="#FFE45E" stroke-width="${w}"/>
-<path d="M50 21.5 C56 20.5 61.5 22.5 61.5 25.5 C61.5 28.5 56 29.5 50 28.5 Z" fill="#0C0B06" stroke="#FF8A3D" stroke-width="${w}" stroke-linejoin="round"/>
-<circle cx="43.5" cy="21" r="1.8" fill="#FFE45E"/>
+// The Webfoot Software Studio duck, as used on webfootsoftware.com
+// (public/assets/logos/duck-mark-yellow.svg in that site's repo).
+const DUCK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<path d="M6 30 C10 34 14 35 20 35 L40 35 C50 35 56 40 56 46 C56 53 49 57 40 57 L22 57 C13 57 7 51 7 42 C7 37 6 33 6 30 Z" fill="#F3D54E"/>
+<circle cx="40" cy="24" r="12" fill="#F3D54E"/>
+<path d="M50 21.5 C56 20.5 61.5 22.5 61.5 25.5 C61.5 28.5 56 29.5 50 28.5 Z" fill="#F08A3C"/>
+<circle cx="43.5" cy="21" r="2.2" fill="#15201B"/>
+<path d="M22 43 C28 47 36 47 42 42" fill="none" stroke="#15201B" stroke-width="2.4" stroke-linecap="round"/>
 </svg>`;
-const CLEAR_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(duck(1.5))}`;
-const DOT_SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(duck(2.6))}`;
+const SRC = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(DUCK)}`;
 
 function noise(i) {
     let x = (i + 1) * 2654435761;
@@ -72,13 +71,14 @@ export default function PixelDuck({ active }) {
             const lit = [];
             for (let i = 0; i < G * G; i += 1) {
                 const [r, g, b, a] = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]];
-                // Keep the bright lines, not the dark fill inside them.
-                if (a > 60 && r + g > 220) lit.push([i, i % G, Math.floor(i / G), r, g, b]);
+                // Keep the yellow body and orange bill; the dark eye and smile
+                // stay as gaps between the dots.
+                if (a > 110 && r + g > 220) lit.push([i, i % G, Math.floor(i / G), r, g, b]);
             }
             cells.current = lit;
             draw();
         };
-        img.src = DOT_SRC;
+        img.src = SRC;
         const ro = new ResizeObserver(() => draw());
         if (wrap.current) ro.observe(wrap.current);
         return () => { alive = false; ro.disconnect(); };
@@ -109,7 +109,7 @@ export default function PixelDuck({ active }) {
 
     return (
         <div ref={wrap} className="dawn-duck">
-            <img ref={clear} src={CLEAR_SRC} alt="The Webfoot Software Studio duck" style={{ opacity: 0 }} />
+            <img ref={clear} src={SRC} alt="The Webfoot Software Studio duck" style={{ opacity: 0 }} />
             <canvas ref={canvas} aria-hidden="true" />
         </div>
     );
