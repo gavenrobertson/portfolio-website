@@ -18,7 +18,7 @@ const FACTS = [
     ['studying', 'M.S. Computer Science, ASU'],
 ];
 
-// Most relevant first: professional systems work, then C++ and Rust, then the
+// Most relevant first: professional work, then C++ and Rust, then the
 // full-stack apps. Projects from private repositories have no source link.
 const WORK = [
     {
@@ -602,7 +602,7 @@ export default function DawnSite() {
                     <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
                         <p className="dawn-mono dawn-kicker">05 / contact</p>
                         <h2 id="contact-title">Open to new opportunities.</h2>
-                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I'm especially interested in systems work in C++ and Rust, secure delivery pipelines and software for defense programs. Reach out and let's talk.</p>
+                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I work mostly in C++ and Rust. Reach out and let's talk.</p>
                         <div className="dawn-links dawn-mono">
                             <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
                             <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
