@@ -499,7 +499,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; text-shadow: 0 0 42px #{glow(a, 35)}; }
     .dawn-soft { margin-top: 8px; }
 }
-.dawn-cards { display: flex; flex-wrap: wrap; gap: 20px; }
+.dawn-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: 20px; }
 
 // Panels light up under the pointer and pick up a rim of the scene's colour.
 .dawn-glow {
@@ -524,7 +524,7 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     }
 }
 .dawn-card {
-    flex: 1 1 460px;
+    // one column of the .dawn-cards grid
     min-width: 0;
     overflow: hidden;
     background: rgba(9, 12, 24, .78);

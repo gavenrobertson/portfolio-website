@@ -18,20 +18,9 @@ const FACTS = [
     ['studying', 'M.S. Computer Science, ASU'],
 ];
 
-// Most relevant first: professional work, then C++ and Rust, then the
-// full-stack apps. Projects from private repositories have no source link.
+// Most relevant first: C++ and Rust, then the full-stack apps.
+// Projects from private repositories have no source link.
 const WORK = [
-    {
-        id: 'bespin',
-        tag: 'BESPIN · AFSOC',
-        status: 'Professional',
-        tone: 'gold',
-        title: 'Mission software for AFSOC',
-        text: "Mission software in Rust and C++ for Air Force Special Operations Command. Now engineering a configurable field hub that puts operators' on-body equipment, such as tactical radios, under a single point of control.",
-        stack: ['Rust', 'C++', 'CI/CD', 'DevSecOps'],
-        shot: shots.bespin,
-        alt: 'Illustration of a field hub linking a radio, router, tablet, antenna and laptop',
-    },
     {
         id: 'avaldur',
         tag: 'Game engine · C++20',
@@ -101,7 +90,7 @@ const MORE = [
 ];
 
 const EXPERIENCE = [
-    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Mission software in Rust and C++; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
+    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Rust and C++ development; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
     ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
     ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
@@ -500,7 +489,7 @@ export default function DawnSite() {
                             <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<Icon.Arrow /></a>
                             <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci</p>
                             <h1 id="hero-title">Hi, I'm Gaven. <span>I build software.</span></h1>
-                            <p className="dawn-lede">I'm a software engineer at BESPIN, building mission software in Rust and C++ for AFSOC. This is my portfolio: the projects I've built, from C++ engines to open-source network tools and web apps, and where I've worked.</p>
+                            <p className="dawn-lede">I'm a software engineer at BESPIN, working in Rust and C++. This is my portfolio: the projects I've built, from C++ engines to open-source network tools and web apps, and where I've worked.</p>
                             <div className="dawn-actions">
                                 <a href="#work" className="dawn-btn dawn-btn--solid">See my projects<Icon.Down /></a>
                                 <a href={GITHUB} className="dawn-btn dawn-btn--ghost" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
@@ -544,7 +533,7 @@ export default function DawnSite() {
                         <div className="dawn-head">
                             <p className="dawn-mono dawn-kicker">02 / experience</p>
                             <h2 id="exp-title">Where I've worked.</h2>
-                            <p className="dawn-soft">From help desk to mission software, with frontend work and a studio of my own along the way.</p>
+                            <p className="dawn-soft">From help desk to Rust and C++, with frontend work and a studio of my own along the way.</p>
                         </div>
                         <ol className="dawn-timeline">
                             {EXPERIENCE.map(([when, role, text]) => (

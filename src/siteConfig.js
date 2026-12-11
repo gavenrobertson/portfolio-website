@@ -51,8 +51,9 @@ export const SITES = {
 // Any site can also be previewed with ?site=<key>, e.g. ?site=gavennet.
 export const PRIMARY_SITE = 'dawn';
 
-// Versions offered by the time machine (bottom-right), in the order they fan out. Add 'gavennet' to offer it too.
-export const TIME_MACHINE = ['dawn', 'lit', 'workstation', 'toybox', 'classic'];
+// Versions offered by the time machine (bottom-right), in the order they fan out.
+// The others ('lit', 'toybox', 'gavennet') stay reachable with ?site=<key>.
+export const TIME_MACHINE = ['dawn', 'workstation', 'classic'];
 
 export const SITE_COMPONENTS = Object.fromEntries(
     Object.entries(SITES).map(([key, site]) => [key, lazy(site.load)])
@@ -68,7 +69,8 @@ export function initialSite() {
     const requested = new URLSearchParams(window.location.search).get('site');
     if (requested && SITES[requested]) return requested;
     const stored = read(SITE_KEY);
-    return stored && SITES[stored] ? stored : PRIMARY_SITE;
+    // A remembered site that's no longer in the time machine falls back to the default.
+    return stored && SITES[stored] && TIME_MACHINE.includes(stored) ? stored : PRIMARY_SITE;
 }
 
 // Remember where the visitor is, and drop any ?site= / #hash so a reload lands on
