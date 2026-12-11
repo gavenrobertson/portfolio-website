@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SITES } from "../siteConfig";
+import { pixelWarp, easeIn, easeOut } from "./pixelWarp";
 import { createPortalScene } from "./portalScene";
 import PixelOrb from "./PixelOrb";
 import "./portal.scss";
@@ -186,7 +187,7 @@ export default function SitePortal({ versions, current, onTravel }) {
         const loading = preload(key);
         const warp = warpRef.current;
 
-        if (reducedMotion() || !warp || !warp.animate) {
+        if (reducedMotion() || !warp || !warp.getContext) {
             await loading;
             onTravel(key);
             busyRef.current = false;
@@ -196,14 +197,13 @@ export default function SitePortal({ versions, current, onTravel }) {
         const r = buttonRef.current.getBoundingClientRect();
         const x = r.left + r.width / 2;
         const y = r.top + r.height / 2;
+        // On Dawn (or heading there) the teleport takes the page's own colours:
+        // the glow of the scene that's showing at its core, fading through the
+        // dusk of the dot grid into the navy ground.
         const [ground, accent, second] = SITES[key].swatch || SITES.classic.swatch;
-        warp.style.setProperty('--warp-x', `${x}px`);
-        warp.style.setProperty('--warp-y', `${y}px`);
-        warp.style.setProperty('--warp-ground', ground);
-        warp.style.setProperty('--warp-accent', accent);
-        warp.style.setProperty('--warp-second', second);
-        const closed = `circle(0px at ${x}px ${y}px)`;
-        const full = `circle(150vmax at ${x}px ${y}px)`;
+        const stops = dawn || key === 'dawn'
+            ? [[0, '#FFF3E6'], [0.035, glow[1]], [0.1, glow[0]], [0.26, '#1D2440'], [0.5, '#090C18']]
+            : [[0, '#FFFFFF'], [0.06, accent], [0.24, second], [0.72, ground]];
 
         let arrived = false;
         const animations = [];
@@ -211,17 +211,13 @@ export default function SitePortal({ versions, current, onTravel }) {
             if (sceneRef.current) sceneRef.current.setSurge(true);
             setWarping(true);
             await nextFrame();
-            animations.push(warp.animate([{ clipPath: closed }, { clipPath: full }], {
-                duration: 750, easing: 'cubic-bezier(.7, 0, .84, 0)', fill: 'forwards',
-            }));
+            animations.push(pixelWarp(warp, { x, y, stops, grow: true, duration: 750, ease: easeIn }));
             await Promise.all([animations[0].finished, loading]);
             onTravel(key);
             arrived = true;
             await nextFrame();
             await idle();
-            animations.push(warp.animate([{ clipPath: full }, { clipPath: closed }], {
-                duration: 650, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards',
-            }));
+            animations.push(pixelWarp(warp, { x, y, stops, grow: false, duration: 650, ease: easeOut }));
             await animations[1].finished;
         } catch (e) {
             // An interrupted animation still has to land on the chosen site.
@@ -339,7 +335,7 @@ export default function SitePortal({ versions, current, onTravel }) {
                     </button>
                 </div>
             </div>
-            <div ref={warpRef} className="site-portal__warp" aria-hidden="true" hidden={!warping}/>
+            <canvas ref={warpRef} className="site-portal__warp" aria-hidden="true" hidden={!warping}/>
         </>
     );
 }

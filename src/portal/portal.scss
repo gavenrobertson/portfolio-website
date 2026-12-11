@@ -247,13 +247,11 @@ $ease: cubic-bezier(.22, 1, .36, 1);
 
 .site-portal__warp {
     position: fixed;
-    inset: 0;
+    left: 0;
+    top: 0;
     z-index: 60;
     pointer-events: none;
-    clip-path: circle(0px at var(--warp-x, 100%) var(--warp-y, 100%));
-    background:
-        radial-gradient(circle at var(--warp-x, 100%) var(--warp-y, 100%),
-            #FFFFFF 0, var(--warp-accent, $lime) 6%, var(--warp-second, #2E8BA8) 24%, var(--warp-ground, #0B0B0D) 72%);
+    image-rendering: pixelated;
 
     &[hidden] { display: none; }
 }
