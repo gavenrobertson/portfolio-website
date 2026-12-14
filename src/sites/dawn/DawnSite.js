@@ -90,12 +90,13 @@ const MORE = [
     ['Reliable Data Transmission', 'Python · Networking', 'A reliable transport layer over a lossy channel: segmentation, flow-control windows and retransmission.', 'https://github.com/gavenrobertson/Python-Reliable-Data-Transmission'],
 ];
 
+// Oldest first: the trail fills as you scroll, so the story ends at now.
 const EXPERIENCE = [
+    ['2021 — 2025', 'IT Technician · Oregon State University', 'Resolved hardware, software and account issues for 45,000+ students and faculty, and trained new technicians.'],
+    ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
+    ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
     ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Rust and C++ development; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
-    ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
-    ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
-    ['2021 — 2025', 'IT Technician · Oregon State University', 'Resolved hardware, software and account issues for 45,000+ students and faculty, and trained new technicians.'],
     ['Education', 'M.S. Computer Science · Arizona State University', 'In progress, 2026 — 2028: software security, applied cryptography, network security, and software verification and testing. B.S. Computer Science, Oregon State University, 2024 (Bernie Reed Scholarship).'],
 ];
 
