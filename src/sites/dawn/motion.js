@@ -119,3 +119,43 @@ export function Scramble({ text, className, ms = 650 }) {
         </p>
     );
 }
+
+// The experience timeline's trail: a dotted rail through a node at each entry,
+// filled down to the point that's 60% of the way down the window, so the line
+// follows you through your career as you scroll. Entries the fill has reached
+// light up. Writes --rail-top, --rail-len and --fill (px) on the list.
+export function useTrail() {
+    const ref = useRef(null);
+    useEffect(() => {
+        const ol = ref.current;
+        if (!ol) return undefined;
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            const items = ol.children;
+            if (!items.length) return;
+            const ny = parseFloat(getComputedStyle(ol).getPropertyValue('--node-y')) || 36;
+            const first = items[0].offsetTop + ny;
+            const len = items[items.length - 1].offsetTop + ny - first;
+            const reach = window.innerHeight * 0.6 - ol.getBoundingClientRect().top - first;
+            const fill = Math.min(len, Math.max(0, reach));
+            ol.style.setProperty('--rail-top', `${first}px`);
+            ol.style.setProperty('--rail-len', `${len}px`);
+            ol.style.setProperty('--fill', `${fill.toFixed(1)}px`);
+            for (const li of items) li.classList.toggle('is-lit', li.offsetTop + ny - first <= fill + 1);
+        };
+        const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+        update();
+        const ro = 'ResizeObserver' in window ? new ResizeObserver(onScroll) : null;
+        if (ro) ro.observe(ol);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            cancelAnimationFrame(raf);
+            if (ro) ro.disconnect();
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+        };
+    }, []);
+    return ref;
+}

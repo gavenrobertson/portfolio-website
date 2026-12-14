@@ -745,12 +745,43 @@ $duck: #F3D54E;
     gap: 48px;
     > .dawn-head { flex: 1 1 260px; }
 }
+// The timeline runs along a trail: a dim dotted rail with a pixel node at each
+// entry, and a lit line (with a bright pixel at its head) that fills down it as
+// the page scrolls. useTrail sets --rail-top, --rail-len and --fill.
 .dawn-timeline {
+    --node-y: 37px; // from the top of an entry to its node, level with the role
+    --rail-x: 11px;
+    position: relative;
     flex: 999 1 560px;
     min-width: 0;
-    padding: 0;
+    padding: 0 0 0 44px;
     list-style: none;
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+    }
+    // The rail.
+    &::before {
+        left: calc(var(--rail-x) - 1px);
+        top: var(--rail-top, var(--node-y));
+        width: 2px;
+        height: var(--rail-len, 0px);
+        background: repeating-linear-gradient(180deg, rgba(190, 198, 226, .26) 0 2px, transparent 2px 6px);
+    }
+    // The lit fill and its head.
+    &::after {
+        left: calc(var(--rail-x) - 5px);
+        top: calc(var(--rail-top, var(--node-y)) - 4px);
+        width: 10px;
+        height: calc(var(--fill, 0px) + 8px);
+        background:
+            linear-gradient(var(--glow-b), var(--glow-b)) center bottom / 8px 8px no-repeat,
+            repeating-linear-gradient(180deg, var(--glow-a) 0 3px, transparent 3px 5px) center top / 2px calc(100% - 4px) no-repeat;
+        filter: drop-shadow(0 0 4px var(--glow-a)) drop-shadow(0 0 10px #{glow(b, 50)});
+    }
     li {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         gap: 6px 32px;
@@ -758,9 +789,29 @@ $duck: #F3D54E;
         border-top: 1px solid $line;
         &:last-child { border-bottom: 1px solid $line; }
         > div { flex: 1 1 300px; min-width: 0; }
+        // The node: an empty pixel that fills and glows once the line reaches it.
+        &::before {
+            content: "";
+            position: absolute;
+            left: calc(var(--rail-x) - 44px - 6px);
+            top: calc(var(--node-y) - 6px);
+            width: 12px;
+            height: 12px;
+            background: $ground;
+            border: 2px solid rgba(190, 198, 226, .4);
+            transition: background .25s steps(2), border-color .25s steps(2), box-shadow .4s, transform .35s cubic-bezier(.3, 1.6, .5, 1);
+        }
+        &.is-lit::before {
+            background: var(--glow-b);
+            border-color: var(--glow-b);
+            box-shadow: 0 0 0 3px #{glow(b, 22)}, 0 0 16px var(--glow-b);
+            transform: rotate(45deg);
+        }
     }
-    h3 { font-size: 19px; font-weight: 600; }
+    h3 { font-size: 19px; font-weight: 600; transition: color .4s; }
     .dawn-soft { margin-top: 4px; }
+    .dawn-when { transition: color .4s; }
+    li.is-lit .dawn-when { color: var(--glow-b); }
 }
 .dawn-when { flex: 0 0 170px; padding-top: 4px; font-size: 13px; color: $blue; }
 
@@ -909,7 +960,8 @@ $duck: #F3D54E;
         }
         dd { margin-top: 0; text-align: right; }
     }
-    .dawn-timeline li { padding: 18px 0; }
+    .dawn-timeline { --node-y: 30px; --rail-x: 7px; padding-left: 30px; }
+    .dawn-timeline li { padding: 18px 0; &::before { left: calc(var(--rail-x) - 30px - 6px); } }
     .dawn-rows > div { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
     // Bigger tap targets for the small text links.
     .dawn-card-links { gap: 0 22px; a { display: inline-flex; align-items: center; min-height: 44px; } }
@@ -1002,6 +1054,7 @@ $duck: #F3D54E;
     .dawn-open span { animation: none; }
     .dawn-open, .dawn-open svg { transition: none; }
     .dawn-nav-pill, .dawn-section::before { transition: opacity .2s; }
+    .dawn-timeline li::before { transition: none; }
     .dawn-progress { display: none; }
 }
 

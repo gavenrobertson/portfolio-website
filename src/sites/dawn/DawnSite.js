@@ -7,7 +7,7 @@ import ProjectShot from "./ProjectShot";
 import PixelIcon from "./PixelIcon";
 import PixelDuck from "./PixelDuck";
 import { TOOLS } from "./tools";
-import { Scramble, reducedMotion, useActiveSection, useScrollProgress, useScrollReveal } from "./motion";
+import { Scramble, reducedMotion, useActiveSection, useScrollProgress, useScrollReveal, useTrail } from "./motion";
 import { shots } from "./projects";
 import "./dawn.scss";
 
@@ -469,6 +469,7 @@ export default function DawnSite() {
     const active = useActiveSection(SECTIONS);
     const rootRef = useScrollReveal();
     const progressRef = useScrollProgress();
+    const trailRef = useTrail();
     useParallax(bandRef);
 
     // Tell the time machine which colours to wear.
@@ -587,7 +588,7 @@ export default function DawnSite() {
                             <h2 id="exp-title">Where I've worked.</h2>
                             <p className="dawn-soft">From help desk to Rust and C++, with frontend work and a studio of my own along the way.</p>
                         </div>
-                        <ol className="dawn-timeline">
+                        <ol ref={trailRef} className="dawn-timeline">
                             {EXPERIENCE.map(([when, role, text], i) => (
                                 <li key={role} style={{ '--i': i + 2 }} data-reveal="rise">
                                     <span className="dawn-mono dawn-when">{when}</span>
