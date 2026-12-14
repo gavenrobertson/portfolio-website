@@ -121,6 +121,9 @@ const Icon = {
             <path d="M9 18c-4.51 2-5-2-7-2" />
         </svg>
     ),
+    Copy: () => <svg {...svg} width="16" height="16"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>,
+    Check: () => <svg {...svg} width="16" height="16"><path d="m5 12 5 5 9-10" /></svg>,
+    Out: () => <svg {...svg} width="16" height="16"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>,
     Mail: () => <svg {...svg} width="18" height="18"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg>,
     Linkedin: () => (
         <svg {...svg} width="18" height="18">
@@ -312,7 +315,7 @@ function ProjectCard({ w, i }) {
     const [ref, active, handlers] = useReveal();
 
     return (
-        <article ref={ref} className="dawn-glass dawn-card dawn-glow" style={{ '--i': i % 2 }} data-reveal="dots" {...handlers}>
+        <article ref={ref} className="dawn-glass dawn-card dawn-glow" style={{ '--i': i % 2 }} data-reveal="panel" {...handlers}>
             {w.shot && (
                 <div className={`dawn-card-shot${w.pixelated ? ' is-pixel-art' : ''}`}>
                     <ProjectShot src={w.shot} alt={w.alt} active={active} />
@@ -371,6 +374,38 @@ function useHeader() {
     }, [open]);
 
     return { scrolled, open, setOpen, ref };
+}
+
+// The contact section's ways to reach me, as rows: email first, with a copy
+// button beside it.
+const CHANNELS = [
+    { id: 'email', label: 'email', value: EMAIL, href: `mailto:${EMAIL}`, icon: 'Mail' },
+    { id: 'linkedin', label: 'linkedin', value: 'in/gaven-robertson', href: LINKEDIN, icon: 'Linkedin', out: true },
+    { id: 'github', label: 'github', value: 'gavenrobertson', href: GITHUB, icon: 'Github', out: true },
+];
+
+function CopyEmail() {
+    const [copied, setCopied] = useState(false);
+    useEffect(() => {
+        if (!copied) return undefined;
+        const t = setTimeout(() => setCopied(false), 1800);
+        return () => clearTimeout(t);
+    }, [copied]);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(EMAIL);
+            setCopied(true);
+        } catch (e) {
+            window.location.href = `mailto:${EMAIL}`; // no clipboard: open the mail app instead
+        }
+    };
+    return (
+        <button type="button" className={`dawn-copy${copied ? ' is-copied' : ''}`} onClick={copy} aria-label={copied ? 'Email address copied' : 'Copy email address'}>
+            {copied ? <Icon.Check /> : <Icon.Copy />}
+            <span className="dawn-mono" aria-hidden="true">{copied ? 'copied' : 'copy'}</span>
+            <span className="dawn-sr" role="status">{copied ? 'Copied' : ''}</span>
+        </button>
+    );
 }
 
 const NAV = [['#work', 'work'], ['#experience', 'experience'], ['#stack', 'stack']];
@@ -538,7 +573,7 @@ export default function DawnSite() {
                                 ))}
                             </div>
                         </div>
-                        <div ref={introRef} className="dawn-glass dawn-intro" data-reveal="dots">
+                        <div ref={introRef} className="dawn-glass dawn-intro" data-reveal="panel">
                             <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<Icon.Arrow /></a>
                             <Scramble className="dawn-mono dawn-kicker" text="> software engineer · ts/sci" />
                             <h1 id="hero-title">Hi, I'm Gaven. <span>I build software.</span></h1>
@@ -567,7 +602,7 @@ export default function DawnSite() {
                     <div className="dawn-cards dawn-work">
                         {WORK.map((w, i) => <ProjectCard key={w.id} w={w} i={i} />)}
                     </div>
-                    <div className="dawn-more" data-reveal="dots">
+                    <div className="dawn-more" data-reveal="panel">
                         <h3 className="dawn-mono">more projects</h3>
                         <ul>
                             {MORE.map(([name, tech, text, href]) => (
@@ -582,7 +617,7 @@ export default function DawnSite() {
                 </section>
 
                 <section id="experience" data-reveal="line" aria-labelledby="exp-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-exp dawn-glow" data-reveal="dots">
+                    <div className="dawn-glass dawn-panel dawn-exp dawn-glow" data-reveal="panel">
                         <div className="dawn-head">
                             <Scramble className="dawn-mono dawn-kicker" text="02 / experience" />
                             <h2 id="exp-title">Where I've worked.</h2>
@@ -603,7 +638,7 @@ export default function DawnSite() {
                 </section>
 
                 <section id="webfoot" data-reveal="line" aria-labelledby="webfoot-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-wf dawn-glow" data-reveal="dots">
+                    <div className="dawn-glass dawn-panel dawn-wf dawn-glow" data-reveal="panel">
                         <WebfootPond />
                         <div className="dawn-wf-body">
                             <Scramble className="dawn-mono dawn-kicker" text="03 / on the side" />
@@ -641,15 +676,33 @@ export default function DawnSite() {
                 </section>
 
                 <section id="contact" data-reveal="line" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-contact dawn-glow" data-reveal="dots">
-                        <Scramble className="dawn-mono dawn-kicker" text="05 / contact" />
-                        <h2 id="contact-title">Open to new opportunities.</h2>
-                        <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I work mostly in C++ and Rust. Reach out and let's talk.</p>
-                        <div className="dawn-links dawn-mono">
-                            <a href={`mailto:${EMAIL}`} className="dawn-link"><Icon.Mail />{EMAIL}</a>
-                            <a href={GITHUB} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Github />github.com/gavenrobertson</a>
-                            <a href={LINKEDIN} className="dawn-link" target="_blank" rel="noopener noreferrer"><Icon.Linkedin />LinkedIn</a>
+                    <div className="dawn-glass dawn-panel dawn-contact dawn-glow" data-reveal="panel">
+                        <div className="dawn-contact-main">
+                            <Scramble className="dawn-mono dawn-kicker" text="05 / contact" />
+                            <h2 id="contact-title">Open to new <span className="dawn-gradient">opportunities.</span></h2>
+                            <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I work mostly in C++ and Rust. Reach out and let's talk.</p>
+                            <div className="dawn-actions">
+                                <a href={`mailto:${EMAIL}`} className="dawn-btn dawn-btn--solid">Email me<Icon.Arrow /></a>
+                            </div>
                         </div>
+                        <ul className="dawn-channels">
+                            {CHANNELS.map((c, i) => {
+                                const Glyph = Icon[c.icon];
+                                return (
+                                    <li key={c.id} className="dawn-channel" style={{ '--i': i + 1 }} data-reveal="rise">
+                                        <a href={c.href} {...(c.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                                            <span className="dawn-channel-icon"><Glyph /></span>
+                                            <span className="dawn-channel-text">
+                                                <span className="dawn-mono dawn-channel-label">{c.label}</span>
+                                                <span className="dawn-channel-value">{c.id === 'email' ? <>{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</> : c.value}</span>
+                                            </span>
+                                            <span className="dawn-channel-go">{c.out ? <Icon.Out /> : <Icon.Arrow />}</span>
+                                        </a>
+                                        {c.id === 'email' && <CopyEmail />}
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
                 </section>
             </main>

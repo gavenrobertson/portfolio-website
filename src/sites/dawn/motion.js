@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Scroll motion for Dawn: which section is on screen (for the nav pill), how
 // far down the page we are (for the dotted progress bar), and content that
-// resolves out of dots as it scrolls into view. All of it stands down for
+// fades up into place as it scrolls into view. All of it stands down for
 // visitors who prefer reduced motion.
 
 export const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -64,13 +64,9 @@ export function useScrollReveal() {
                 io.unobserve(e.target);
             });
         }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
-        const done = (e) => {
-            if (e.animationName === 'dawn-dots' && e.target.dataset.reveal === 'dots') e.target.classList.add('is-done');
-        };
         root.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-        root.addEventListener('animationend', done);
         root.classList.add('has-reveal');
-        return () => { io.disconnect(); root.removeEventListener('animationend', done); root.classList.remove('has-reveal'); };
+        return () => { io.disconnect(); root.classList.remove('has-reveal'); };
     }, []);
     return ref;
 }

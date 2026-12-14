@@ -873,28 +873,125 @@ $duck: #F3D54E;
     border-radius: 24px;
     border-color: #{glow(a, 35)};
     box-shadow: 0 0 90px -30px #{glow(a, 45)};
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px 56px;
     h2 { max-width: 820px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.06; font-weight: 600; letter-spacing: -.035em; }
 }
+// A comet of the scene's colours runs slowly round the panel's edge.
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.dawn-contact::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--spin), transparent 0 58%, #{glow(a, 0)} 62%, var(--glow-a) 78%, var(--glow-b) 86%, transparent 92%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: dawn-spin 10s linear infinite;
+}
+@keyframes dawn-spin { to { --spin: 360deg; } }
+.dawn-gradient {
+    background: linear-gradient(90deg, var(--glow-a), var(--glow-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+}
+.dawn-contact-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .dawn-contact-lede { max-width: 620px; font-size: 18px; }
-.dawn-links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px; font-size: 15px; }
-.dawn .dawn-link {
+// Ways to reach me: ruled rows that light up in the scene's colours.
+.dawn-channels {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid $line;
+}
+.dawn-channel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid $line;
+    // A pixel bar that grows along the row's top edge on hover.
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: -1px;
+        height: 1px;
+        width: 100%;
+        background: linear-gradient(90deg, var(--glow-a), var(--glow-b));
+        box-shadow: 0 0 10px var(--glow-a);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+    }
+    &:hover::before, &:focus-within::before { transform: none; }
+    > a {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 4px;
+        border-radius: 10px;
+        text-decoration: none;
+        .dawn & { color: $ink; }
+        &:focus-visible { outline: 2px solid var(--glow-b); outline-offset: 2px; }
+    }
+}
+.dawn-channel-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid $line;
+    background: rgba(9, 12, 24, .5);
+    color: $soft;
+    transition: color .3s, border-color .3s, box-shadow .3s, background .3s;
+    .dawn-channel:hover &, .dawn-channel:focus-within & {
+        color: $ground;
+        border-color: var(--glow-b);
+        background: var(--glow-b);
+        box-shadow: 0 0 22px -2px #{glow(b, 70)};
+    }
+}
+.dawn-channel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dawn-channel-label { font-size: 12px; color: $blue; letter-spacing: .04em; }
+.dawn-channel-value { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.dawn-channel-go {
+    flex: none;
+    display: grid;
+    color: $blue;
+    opacity: .6;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .3s, color .3s;
+    .dawn-channel > a:hover & { opacity: 1; color: var(--glow-b); transform: translateX(4px); }
+}
+.dawn-copy {
+    flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    max-width: 100%;
-    padding: 0 20px;
-    border-radius: 12px;
-    border: 1px solid rgba(190, 198, 226, .25);
-    color: $ink;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    transition: background .2s, border-color .2s;
-    &:hover { color: $ink; border-color: var(--glow-a); background: #{glow(a, 10)}; box-shadow: 0 0 24px -6px #{glow(a, 60)}; }
-    svg { flex: none; }
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid $line;
+    background: rgba(9, 12, 24, .5);
+    color: $soft;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+    &:hover, &:focus-visible { color: $ink; border-color: var(--glow-a); background: #{glow(a, 12)}; }
+    &:focus-visible { outline: 2px solid var(--glow-b); outline-offset: 2px; }
+    &.is-copied { color: #A6F2C9; border-color: rgba(110, 231, 168, .5); background: rgba(110, 231, 168, .1); }
 }
 
 .dawn-footer {
@@ -931,6 +1028,11 @@ $duck: #F3D54E;
     .dawn-tool { padding: 0 12px; gap: 10px; }
     .dawn-card-top { flex-wrap: wrap; }
     .dawn-panel, .dawn-contact { padding: 28px 24px; }
+    .dawn-channel-value { font-size: 15px; overflow-wrap: normal; }
+    .dawn-channel > a { gap: 12px; }
+    .dawn-channel-icon { width: 38px; height: 38px; }
+    .dawn-channel-go { display: none; }
+    .dawn-copy span { display: none; }
     .dawn-exp { gap: 28px; }
     .dawn-footer { padding-bottom: 96px; } // clear of the time machine button
 
@@ -983,6 +1085,7 @@ $duck: #F3D54E;
 }
 
 @media (max-width: 900px) {
+    .dawn-contact { grid-template-columns: 1fr; }
     .dawn-wf, .dawn-kit { grid-template-columns: 1fr; gap: 32px; }
 }
 
@@ -1004,35 +1107,24 @@ $duck: #F3D54E;
     opacity: .9;
 }
 
-// Entrances. "dots": the element resolves out of the dawn dot grid, the dots
-// swelling in steps until they close up, while it rises into place. "rise":
-// a fade and a short lift, for rows inside a panel. "line": a section's
-// horizon line draws out from the left. --i staggers siblings.
-@property --dot { syntax: '<length>'; inherits: false; initial-value: 6px; }
-.has-reveal [data-reveal="dots"]:not(.is-in),
+// Entrances. "panel": cards and panels fade up into place, settling from a
+// touch smaller (project pictures then sweep their dots in on their own).
+// "rise": a fade and a short lift, for rows inside a panel. "line": a
+// section's horizon line draws out from the left. --i staggers siblings.
+.has-reveal [data-reveal="panel"]:not(.is-in),
 .has-reveal [data-reveal="rise"]:not(.is-in) { opacity: 0; }
-.has-reveal [data-reveal="dots"].is-in {
-    animation:
-        dawn-dots .72s steps(7, end) backwards,
-        dawn-rise .9s cubic-bezier(.2, .8, .2, 1) backwards;
-    animation-delay: calc(var(--i, 0) * 90ms);
+.has-reveal [data-reveal="panel"].is-in {
+    animation: dawn-panel 1s cubic-bezier(.16, 1, .3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 110ms);
 }
 .has-reveal [data-reveal="rise"].is-in {
     animation: dawn-rise .8s cubic-bezier(.2, .8, .2, 1) backwards;
     animation-delay: calc(120ms + var(--i, 0) * 70ms);
 }
 .has-reveal [data-reveal="line"]:not(.is-in)::before { transform: scaleX(0); opacity: 0; }
-@keyframes dawn-dots {
-    from { --dot: 0px; }
-    to { --dot: 6px; }
-}
-// The mask only while the dots play; DawnSite drops it (.is-done) once they
-// close up, so it never clips a panel's glow afterwards.
-.has-reveal [data-reveal="dots"].is-in:not(.is-done) {
-    -webkit-mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px));
-    mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px));
-    -webkit-mask-size: 8px 8px;
-    mask-size: 8px 8px;
+@keyframes dawn-panel {
+    from { opacity: 0; transform: translateY(36px) scale(.975); }
+    to { opacity: 1; transform: none; }
 }
 @keyframes dawn-rise {
     from { opacity: 0; transform: translateY(22px); }
@@ -1055,6 +1147,7 @@ $duck: #F3D54E;
     .dawn-open, .dawn-open svg { transition: none; }
     .dawn-nav-pill, .dawn-section::before { transition: opacity .2s; }
     .dawn-timeline li::before { transition: none; }
+    .dawn-contact::after { animation: none; }
     .dawn-progress { display: none; }
 }
 

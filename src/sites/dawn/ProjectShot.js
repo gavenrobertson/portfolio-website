@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 // A project image shown the way the scenes are drawn: a grid of dots, each one
-// the colour of the picture beneath it. Hovering the card (or, on a touch
-// screen, scrolling it into the middle of the view) dissolves the dots cell by
-// cell and leaves the clear image.
+// the colour of the picture beneath it. The dots sweep in the first time it
+// scrolls into view. Hovering the card (or, on a touch screen, scrolling it
+// into the middle of the view) dissolves the dots cell by cell and leaves the
+// clear image.
 
 const CELL = 7; // CSS pixels per dot
 const MS = 650;
+const INTRO_MS = 1300;
 const GROUND = '#090c18';
 
 // Fixed per-cell noise, so the dots always dissolve in the same order.
@@ -22,6 +24,7 @@ export default function ProjectShot({ src, alt, position = 'center top', active 
     const img = useRef(null);
     const grid = useRef(null); // { cols, rows, colours (rgb per cell), dpr, w, h }
     const progress = useRef(0); // 0 = all dots, 1 = clear
+    const intro = useRef(0); // 0 = no dots yet, 1 = every dot in place
     const [ready, setReady] = useState(false);
 
     // Sample the image into one colour per cell, matching object-fit: cover.
@@ -94,6 +97,7 @@ export default function ProjectShot({ src, alt, position = 'center top', active 
             const ctx = c.getContext('2d');
             const { cols, rows, colours, dpr } = g;
             const p = progress.current;
+            const k = intro.current;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, g.w, g.h);
             const span = 0.08; // how long each cell takes to clear, as a share of the sweep
@@ -110,8 +114,17 @@ export default function ProjectShot({ src, alt, position = 'center top', active 
                     ctx.globalAlpha = t;
                     ctx.fillStyle = GROUND;
                     ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+                    // On the way in, dots arrive in a sweep from the top left,
+                    // each popping up to a touch past its size and settling.
+                    let grow = 1;
+                    if (k < 1) {
+                        const at = ((x / cols) * 0.55 + (y / rows) * 0.45) * 0.72 + noise(i + 7919) * 0.2;
+                        const u = Math.min(1, Math.max(0, (k - at) / 0.08));
+                        if (u <= 0) continue;
+                        grow = u < 0.7 ? (u / 0.7) * 1.25 : 1.25 - ((u - 0.7) / 0.3) * 0.25;
+                    }
                     // Brighter cells get bigger dots, like the scenes' glyphs.
-                    const rad = (CELL / 2) * (0.38 + 0.6 * Math.sqrt(lum));
+                    const rad = (CELL / 2) * (0.38 + 0.6 * Math.sqrt(lum)) * grow;
                     ctx.fillStyle = `rgb(${r},${gg},${b})`;
                     ctx.beginPath();
                     ctx.arc(x * CELL + CELL / 2, y * CELL + CELL / 2, rad, 0, Math.PI * 2);
@@ -129,6 +142,35 @@ export default function ProjectShot({ src, alt, position = 'center top', active 
         ro.observe(el);
         return () => { ro.disconnect(); cancelAnimationFrame(raf); image.removeEventListener('load', build); };
     }, [src, position]);
+
+    // Sweep the dots in once the picture first scrolls into view.
+    useEffect(() => {
+        const el = wrap.current;
+        if (!el || !ready) return undefined;
+        if (intro.current >= 1) return undefined;
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+            intro.current = 1;
+            el.redraw?.();
+            return undefined;
+        }
+        let raf = 0;
+        const run = () => {
+            const start = performance.now();
+            const tick = (now) => {
+                intro.current = Math.min(1, (now - start) / INTRO_MS);
+                el.redraw?.();
+                if (intro.current < 1) raf = requestAnimationFrame(tick);
+            };
+            raf = requestAnimationFrame(tick);
+        };
+        const io = new IntersectionObserver(([e]) => {
+            if (!e.isIntersecting) return;
+            io.disconnect();
+            run();
+        }, { threshold: 0.25 });
+        io.observe(el);
+        return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    }, [ready]);
 
     // Run the dissolve towards clear (active) or back to dots.
     useEffect(() => {
