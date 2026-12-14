@@ -6,7 +6,7 @@ import BuildMask from "./BuildMask";
 import ProjectShot from "./ProjectShot";
 import PixelIcon from "./PixelIcon";
 import PixelDuck from "./PixelDuck";
-import { TOOLS } from "./tools";
+import { LANGUAGES, PLATFORMS } from "./tools";
 import { Scramble, reducedMotion, useActiveSection, useScrollProgress, useScrollReveal, useTrail } from "./motion";
 import { shots } from "./projects";
 import "./dawn.scss";
@@ -657,9 +657,13 @@ export default function DawnSite() {
                     </div>
                     <div className="dawn-kit">
                         <div>
-                            <h3 className="dawn-mono dawn-label">languages & platforms</h3>
+                            <h3 className="dawn-mono dawn-label">languages</h3>
                             <ul className="dawn-tools">
-                                {TOOLS.map((t, i) => <ToolTile key={t.id} t={t} i={i} />)}
+                                {LANGUAGES.map((t, i) => <ToolTile key={t.id} t={t} i={i} />)}
+                            </ul>
+                            <h3 className="dawn-mono dawn-label">frameworks & platforms</h3>
+                            <ul className="dawn-tools">
+                                {PLATFORMS.map((t, i) => <ToolTile key={t.id} t={t} i={i} />)}
                             </ul>
                         </div>
                         <div>

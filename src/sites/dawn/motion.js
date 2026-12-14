@@ -50,7 +50,7 @@ export function useScrollProgress() {
 }
 
 // Everything marked data-reveal inside the root waits, hidden, until it scrolls
-// into view, then plays its entrance once (see .has-reveal in dawn.scss).
+// into view, then plays its entrance once (see [data-motion] in dawn.scss).
 // Nothing is hidden until this runs, so the page reads fine without it.
 export function useScrollReveal() {
     const ref = useRef(null);
@@ -60,13 +60,13 @@ export function useScrollReveal() {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => {
                 if (!e.isIntersecting) return;
-                e.target.classList.add('is-in');
+                e.target.setAttribute('data-in', ''); // an attribute, not a class: React rewrites className on re-render
                 io.unobserve(e.target);
             });
         }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
         root.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-        root.classList.add('has-reveal');
-        return () => { io.disconnect(); root.classList.remove('has-reveal'); };
+        root.setAttribute('data-motion', '');
+        return () => { io.disconnect(); root.removeAttribute('data-motion'); };
     }, []);
     return ref;
 }

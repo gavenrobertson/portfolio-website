@@ -830,7 +830,7 @@ $duck: #F3D54E;
     font-weight: 500;
     color: $pink;
 }
-.dawn .dawn-rows + .dawn-label { margin-top: 36px; }
+.dawn .dawn-tools + .dawn-label, .dawn .dawn-rows + .dawn-label { margin-top: 36px; }
 .dawn-tools {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1090,7 +1090,7 @@ $duck: #F3D54E;
 }
 
 
-// ---------- scroll motion (DawnSite adds .has-reveal once it's watching)
+// ---------- scroll motion (DawnSite sets data-motion once it's watching)
 // Scroll progress: a row of pixels across the top of the window that fills in
 // the scene's colours as the page goes by.
 .dawn-progress {
@@ -1111,17 +1111,17 @@ $duck: #F3D54E;
 // touch smaller (project pictures then sweep their dots in on their own).
 // "rise": a fade and a short lift, for rows inside a panel. "line": a
 // section's horizon line draws out from the left. --i staggers siblings.
-.has-reveal [data-reveal="panel"]:not(.is-in),
-.has-reveal [data-reveal="rise"]:not(.is-in) { opacity: 0; }
-.has-reveal [data-reveal="panel"].is-in {
+[data-motion] [data-reveal="panel"]:not([data-in]),
+[data-motion] [data-reveal="rise"]:not([data-in]) { opacity: 0; }
+[data-motion] [data-reveal="panel"][data-in] {
     animation: dawn-panel 1s cubic-bezier(.16, 1, .3, 1) backwards;
     animation-delay: calc(var(--i, 0) * 110ms);
 }
-.has-reveal [data-reveal="rise"].is-in {
+[data-motion] [data-reveal="rise"][data-in] {
     animation: dawn-rise .8s cubic-bezier(.2, .8, .2, 1) backwards;
     animation-delay: calc(120ms + var(--i, 0) * 70ms);
 }
-.has-reveal [data-reveal="line"]:not(.is-in)::before { transform: scaleX(0); opacity: 0; }
+[data-motion] [data-reveal="line"]:not([data-in])::before { transform: scaleX(0); opacity: 0; }
 @keyframes dawn-panel {
     from { opacity: 0; transform: translateY(36px) scale(.975); }
     to { opacity: 1; transform: none; }
@@ -1154,8 +1154,8 @@ $duck: #F3D54E;
 @media print {
     .dawn-progress, .dawn-nav-pill,
     .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes, .dawn-burger, .dawn-menu { display: none; }
-    .has-reveal [data-reveal] { opacity: 1 !important; animation: none !important; }
-    .has-reveal [data-reveal]::before { transform: none !important; opacity: 1 !important; }
+    [data-motion] [data-reveal] { opacity: 1 !important; animation: none !important; }
+    [data-motion] [data-reveal]::before { transform: none !important; opacity: 1 !important; }
     .dawn-hero-in { padding-top: 32px; }
     .dawn-header { position: static; }
     .dawn { background: #fff; color: #000; }
