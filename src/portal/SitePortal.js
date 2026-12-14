@@ -15,7 +15,7 @@ const idle = () => new Promise((resolve) => (
 const preload = (key) => SITES[key].load().catch(() => null);
 
 // Dawn's first scene, until the page says which one is showing.
-const DAWN_GLOW = ['#F2A08F', '#FFC887'];
+const DAWN_GLOW = ['#4FE3A0', '#A98BFF']; // the first scene's, aurora fjord
 const DEFAULT_COLORS = { ring: '#B4F25A', bright: '#B4F25A', deep: '#2E8BA8', core: '#F4FFE0' };
 // Mix two #RRGGBB colours, `t` of the way from a to b.
 const mix = (a, b, t) => {

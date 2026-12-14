@@ -1,4 +1,4 @@
-import * as alpineDawn from "ascii.rest/pieces/alpine-dawn";
+import * as auroraFjord from "ascii.rest/pieces/aurora-fjord";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EMAIL, LINKEDIN } from "../lit/content";
 import AsciiScene from "./AsciiScene";
@@ -90,13 +90,13 @@ const MORE = [
     ['Reliable Data Transmission', 'Python · Networking', 'A reliable transport layer over a lossy channel: segmentation, flow-control windows and retransmission.', 'https://github.com/gavenrobertson/Python-Reliable-Data-Transmission'],
 ];
 
-// Oldest first: the trail fills as you scroll, so the story ends at now.
+// Oldest first: the trail fills as you scroll, so the story ends at the current job.
 const EXPERIENCE = [
     ['2021 — 2025', 'IT Technician · Oregon State University', 'Resolved hardware, software and account issues for 45,000+ students and faculty, and trained new technicians.'],
     ['Jun — Aug 2023', 'Software Developer · Siten JSC, Hanoi', 'Full-stack work on the production team: better API error handling and efficiency in internal web apps, and reusable site templates.'],
     ['Jan — Jun 2024', 'Software Developer · Oregon State University', 'Built the core functionality and style architecture of an AI chatbot for the College of Business, full stack, on an 11-person Agile team competing against a second team.'],
-    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Rust and C++ development; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['On the side', 'Founder · Webfoot Software Studio', 'A small web studio I run as a side business: websites for local businesses and organizations, from design through build and hosting.'],
+    ['Feb 2025 — now', 'Software Developer · BESPIN', 'Air Force Special Warfare Operations Integrator supporting AFSOC at Maxwell AFB. Rust and C++ development; a field hub that unifies operators\' on-body equipment; CI/CD and DevSecOps in every Agile sprint.'],
     ['Education', 'M.S. Computer Science · Arizona State University', 'In progress, 2026 — 2028: software security, applied cryptography, network security, and software verification and testing. B.S. Computer Science, Oregon State University, 2024 (Bernie Reed Scholarship).'],
 ];
 
@@ -158,8 +158,8 @@ function WebfootPond() {
 // ax/ay is the point of the piece (0-1 across, 0-1 down) kept in view when the band
 // crops it (axSm on phones); glow is the pair of colours the rest of the page takes on.
 const SCENES = [
-    { slug: 'alpine-dawn', ground: '#090c18', name: 'alpine dawn', piece: alpineDawn, ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
-    { slug: 'aurora-fjord', ground: '#05080f', name: 'aurora fjord', load: () => import('ascii.rest/pieces/aurora-fjord'), ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    { slug: 'aurora-fjord', ground: '#05080f', name: 'aurora fjord', piece: auroraFjord, ax: .5, axSm: .66, ay: .45, glow: ['#4FE3A0', '#A98BFF'], label: 'Aurora curtains rippling over a fjord, a cabin lit on the shore' },
+    { slug: 'alpine-dawn', ground: '#090c18', name: 'alpine dawn', load: () => import('ascii.rest/pieces/alpine-dawn'), ax: .5, axSm: .64, ay: .58, fy: .62, glow: ['#F2A08F', '#FFC887'], label: 'Snow peaks catching first light above a still mountain lake' },
     { slug: 'earthrise', ground: '#030408', name: 'earthrise', load: () => import('ascii.rest/pieces/earthrise'), ax: .5, axSm: .7, ay: .45, glow: ['#6FA8FF', '#D6E4FF'], label: 'The Earth rising over the grey, cratered surface of the moon' },
     { slug: 'night-highway', ground: '#07080f', name: 'night highway', load: () => import('./pieces/night-highway'), ax: .5, axSm: .55, ay: .45, glow: ['#E0766A', '#FFC477'], label: 'A desert highway at dusk, rushing toward the mountains and last light' },
     { slug: 'night-coast', ground: '#080b12', name: 'night coast', load: () => import('ascii.rest/pieces/night-coast'), ax: .5, axSm: .3, ay: .5, glow: ['#8FB4FF', '#FFE08A'], label: 'A lighthouse turning its beam under moonlit clouds over a dark sea' },

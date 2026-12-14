@@ -10,8 +10,8 @@ $mono: 'Geist Mono', ui-monospace, monospace;
 
 // The two glow colours follow the scene at the top of the page (set on .dawn from
 // DawnSite). Registered so they fade from one scene's colours to the next.
-@property --glow-a { syntax: '<color>'; inherits: true; initial-value: #F2A08F; }
-@property --glow-b { syntax: '<color>'; inherits: true; initial-value: #FFC887; }
+@property --glow-a { syntax: '<color>'; inherits: true; initial-value: #4FE3A0; }
+@property --glow-b { syntax: '<color>'; inherits: true; initial-value: #A98BFF; }
 @function glow($which, $pct) {
     @return unquote('color-mix(in srgb, var(--glow-#{$which}) #{$pct}%, transparent)');
 }
