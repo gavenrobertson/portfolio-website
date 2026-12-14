@@ -7,6 +7,7 @@ import ProjectShot from "./ProjectShot";
 import PixelIcon from "./PixelIcon";
 import PixelDuck from "./PixelDuck";
 import { TOOLS } from "./tools";
+import { Scramble, reducedMotion, useActiveSection, useScrollProgress, useScrollReveal } from "./motion";
 import { shots } from "./projects";
 import "./dawn.scss";
 
@@ -130,10 +131,10 @@ const Icon = {
     ),
 };
 
-function ToolTile({ t }) {
+function ToolTile({ t, i }) {
     const [ref, active, handlers] = useReveal();
     return (
-        <li ref={ref} className={`dawn-glass dawn-tool${active ? ' is-active' : ''}`} style={{ '--c': t.color }} {...handlers}>
+        <li ref={ref} className={`dawn-glass dawn-tool${active ? ' is-active' : ''}`} style={{ '--c': t.color, '--i': i % 4 }} data-reveal="rise" {...handlers}>
             <PixelIcon path={t.path} color={t.color} active={active} />
             <span>{t.label}</span>
         </li>
@@ -307,11 +308,11 @@ function useReveal() {
     return [ref, hover || seen, handlers];
 }
 
-function ProjectCard({ w }) {
+function ProjectCard({ w, i }) {
     const [ref, active, handlers] = useReveal();
 
     return (
-        <article ref={ref} className="dawn-glass dawn-card dawn-glow" {...handlers}>
+        <article ref={ref} className="dawn-glass dawn-card dawn-glow" style={{ '--i': i % 2 }} data-reveal="dots" {...handlers}>
             {w.shot && (
                 <div className={`dawn-card-shot${w.pixelated ? ' is-pixel-art' : ''}`}>
                     <ProjectShot src={w.shot} alt={w.alt} active={active} />
@@ -373,6 +374,55 @@ function useHeader() {
 }
 
 const NAV = [['#work', 'work'], ['#experience', 'experience'], ['#stack', 'stack']];
+const SECTIONS = ['work', 'experience', 'webfoot', 'stack', 'contact'];
+
+// The header's links, with a pill that slides to whichever section is on
+// screen. Between linked sections (the hero, Webfoot) it fades out.
+function HeaderNav({ active, onPick }) {
+    const navRef = useRef(null);
+    const [pill, setPill] = useState(null);
+    useLayoutEffect(() => {
+        const place = () => {
+            const link = active && navRef.current?.querySelector(`a.dawn-navlink[href="#${active}"]`);
+            // Coming back from hidden, it appears in place rather than sliding over.
+            setPill((p) => (link ? { x: link.offsetLeft, w: link.offsetWidth, jump: !p || p.off } : p && { ...p, off: true }));
+        };
+        place();
+        window.addEventListener('resize', place);
+        return () => window.removeEventListener('resize', place);
+    }, [active]);
+    const style = pill ? { '--x': `${pill.x}px`, '--w': `${pill.w}px` } : undefined;
+    return (
+        <nav ref={navRef} aria-label="Primary" className="dawn-nav dawn-mono">
+            <span className={`dawn-nav-pill${pill && !pill.off ? ' is-on' : ''}${pill?.jump ? ' is-jump' : ''}`} style={style} aria-hidden="true" />
+            {NAV.map(([href, label]) => (
+                <a key={href} href={href} className="dawn-navlink" aria-current={active === href.slice(1) ? 'location' : undefined} onClick={onPick}>{label}</a>
+            ))}
+            <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm" aria-current={active === 'contact' ? 'location' : undefined} onClick={onPick}>contact</a>
+        </nav>
+    );
+}
+
+// The scene band drifts up slower than the page and fades as it goes.
+function useParallax(ref) {
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || reducedMotion()) return undefined;
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            const y = window.scrollY;
+            const h = el.offsetHeight || 1;
+            if (y > h * 1.2) return;
+            el.style.transform = y > 0 ? `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0)` : '';
+            el.style.opacity = y > 0 ? Math.max(0, 1 - y / (h * 1.1)).toFixed(3) : '';
+        };
+        const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); };
+    }, [ref]);
+}
 
 // Cards light up where the pointer is, in the current scene's colour.
 function trackGlow(e) {
@@ -416,6 +466,10 @@ export default function DawnSite() {
     const scene = SCENES[index];
     const header = useHeader();
     const [heroRef, introRef] = useHeroFit();
+    const active = useActiveSection(SECTIONS);
+    const rootRef = useScrollReveal();
+    const progressRef = useScrollProgress();
+    useParallax(bandRef);
 
     // Tell the time machine which colours to wear.
     useEffect(() => {
@@ -425,18 +479,16 @@ export default function DawnSite() {
     const close = () => header.setOpen(false);
 
     return (
-        <div id="top" className="dawn" style={{ '--glow-a': scene.glow[0], '--glow-b': scene.glow[1] }} onPointerMove={trackGlow}>
+        <div ref={rootRef} id="top" className="dawn" style={{ '--glow-a': scene.glow[0], '--glow-b': scene.glow[1] }} onPointerMove={trackGlow}>
             <div className="dawn-aura" aria-hidden="true" />
+            <div ref={progressRef} className="dawn-progress" aria-hidden="true" />
 
             <header ref={header.ref} className={`dawn-header${header.scrolled ? ' is-scrolled' : ''}${header.open ? ' is-open' : ''}`}>
                 <div className="dawn-wrap dawn-header-in">
                     <a href="#top" className="dawn-brand" aria-label="gavenrobertson.dev, back to top" onClick={close}>
                         <span className="dawn-logo dawn-mono" aria-hidden="true">gavenrobertson<span>.dev</span></span>
                     </a>
-                    <nav aria-label="Primary" className="dawn-nav dawn-mono">
-                        {NAV.map(([href, label]) => <a key={href} href={href} className="dawn-navlink">{label}</a>)}
-                        <a href="#contact" className="dawn-btn dawn-btn--ghost dawn-btn--sm">contact</a>
-                    </nav>
+                    <HeaderNav active={active} onPick={close} />
                     <button type="button" className="dawn-burger" aria-expanded={header.open} aria-controls="dawn-menu"
                         aria-label={header.open ? 'Close menu' : 'Open menu'} onClick={() => header.setOpen((o) => !o)}>
                         <span /><span /><span />
@@ -445,7 +497,7 @@ export default function DawnSite() {
                 <div id="dawn-menu" className="dawn-wrap dawn-menu" hidden={!header.open}>
                     <div className="dawn-menu-panel">
                         <nav aria-label="Menu" className="dawn-menu-links">
-                            {NAV.map(([href, label]) => <a key={href} href={href} onClick={close}>{label}</a>)}
+                            {NAV.map(([href, label]) => <a key={href} href={href} aria-current={active === href.slice(1) ? 'location' : undefined} onClick={close}>{label}</a>)}
                             <a href="#contact" className="dawn-btn dawn-btn--solid" onClick={close}>Get in touch</a>
                         </nav>
                         <div className="dawn-menu-scenes" role="group" aria-labelledby="dawn-menu-bg">
@@ -485,9 +537,9 @@ export default function DawnSite() {
                                 ))}
                             </div>
                         </div>
-                        <div ref={introRef} className="dawn-glass dawn-intro">
+                        <div ref={introRef} className="dawn-glass dawn-intro" data-reveal="dots">
                             <a href="#contact" className="dawn-mono dawn-open"><span aria-hidden="true" />open to new opportunities<Icon.Arrow /></a>
-                            <p className="dawn-mono dawn-kicker">&gt; software engineer · ts/sci</p>
+                            <Scramble className="dawn-mono dawn-kicker" text="> software engineer · ts/sci" />
                             <h1 id="hero-title">Hi, I'm Gaven. <span>I build software.</span></h1>
                             <p className="dawn-lede">I'm a software engineer at BESPIN, working in Rust and C++. This is my portfolio: the projects I've built, from C++ engines to open-source network tools and web apps, and where I've worked.</p>
                             <div className="dawn-actions">
@@ -496,8 +548,8 @@ export default function DawnSite() {
                             </div>
                         </div>
                         <dl className="dawn-facts dawn-mono">
-                            {FACTS.map(([k, v]) => (
-                                <div key={k} className="dawn-glass dawn-glow">
+                            {FACTS.map(([k, v], i) => (
+                                <div key={k} className="dawn-glass dawn-glow" style={{ '--i': i + 2 }} data-reveal="rise">
                                     <dt>{k}</dt>
                                     <dd>{v}</dd>
                                 </div>
@@ -506,15 +558,15 @@ export default function DawnSite() {
                     </div>
                 </section>
 
-                <section id="work" aria-labelledby="work-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-head">
-                        <p className="dawn-mono dawn-kicker">01 / selected work</p>
+                <section id="work" data-reveal="line" aria-labelledby="work-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-head" data-reveal="rise">
+                        <Scramble className="dawn-mono dawn-kicker" text="01 / selected work" />
                         <h2 id="work-title">What I'm building.</h2>
                     </div>
                     <div className="dawn-cards dawn-work">
-                        {WORK.map((w) => <ProjectCard key={w.id} w={w} />)}
+                        {WORK.map((w, i) => <ProjectCard key={w.id} w={w} i={i} />)}
                     </div>
-                    <div className="dawn-more">
+                    <div className="dawn-more" data-reveal="dots">
                         <h3 className="dawn-mono">more projects</h3>
                         <ul>
                             {MORE.map(([name, tech, text, href]) => (
@@ -528,16 +580,16 @@ export default function DawnSite() {
                     </div>
                 </section>
 
-                <section id="experience" aria-labelledby="exp-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-exp dawn-glow">
+                <section id="experience" data-reveal="line" aria-labelledby="exp-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-exp dawn-glow" data-reveal="dots">
                         <div className="dawn-head">
-                            <p className="dawn-mono dawn-kicker">02 / experience</p>
+                            <Scramble className="dawn-mono dawn-kicker" text="02 / experience" />
                             <h2 id="exp-title">Where I've worked.</h2>
                             <p className="dawn-soft">From help desk to Rust and C++, with frontend work and a studio of my own along the way.</p>
                         </div>
                         <ol className="dawn-timeline">
-                            {EXPERIENCE.map(([when, role, text]) => (
-                                <li key={role}>
+                            {EXPERIENCE.map(([when, role, text], i) => (
+                                <li key={role} style={{ '--i': i + 2 }} data-reveal="rise">
                                     <span className="dawn-mono dawn-when">{when}</span>
                                     <div>
                                         <h3>{role}</h3>
@@ -549,11 +601,11 @@ export default function DawnSite() {
                     </div>
                 </section>
 
-                <section id="webfoot" aria-labelledby="webfoot-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-wf dawn-glow">
+                <section id="webfoot" data-reveal="line" aria-labelledby="webfoot-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-wf dawn-glow" data-reveal="dots">
                         <WebfootPond />
                         <div className="dawn-wf-body">
-                            <p className="dawn-mono dawn-kicker">03 / on the side</p>
+                            <Scramble className="dawn-mono dawn-kicker" text="03 / on the side" />
                             <h2 id="webfoot-title">Webfoot Software Studio.</h2>
                             <p className="dawn-wf-tag">Hand-built websites, on the side.</p>
                             <p className="dawn-soft">Webfoot is a small studio I run as a side business: websites for local businesses and organizations, from the first design through build and hosting. It keeps my design and full-stack skills sharp, but it's a hobby, not my career. Engineering is my full-time focus.</p>
@@ -562,34 +614,34 @@ export default function DawnSite() {
                     </div>
                 </section>
 
-                <section id="stack" aria-labelledby="stack-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-head">
-                        <p className="dawn-mono dawn-kicker">04 / stack</p>
+                <section id="stack" data-reveal="line" aria-labelledby="stack-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-head" data-reveal="rise">
+                        <Scramble className="dawn-mono dawn-kicker" text="04 / stack" />
                         <h2 id="stack-title">Tools of the trade.</h2>
                     </div>
                     <div className="dawn-kit">
                         <div>
                             <h3 className="dawn-mono dawn-label">languages & platforms</h3>
                             <ul className="dawn-tools">
-                                {TOOLS.map((t) => <ToolTile key={t.id} t={t} />)}
+                                {TOOLS.map((t, i) => <ToolTile key={t.id} t={t} i={i} />)}
                             </ul>
                         </div>
                         <div>
                             <h3 className="dawn-mono dawn-label">practice</h3>
-                            <dl className="dawn-rows">
+                            <dl className="dawn-rows" data-reveal="rise">
                                 {PRACTICE.map(([k, v]) => <div key={k}><dt className="dawn-mono">{k}</dt><dd>{v}</dd></div>)}
                             </dl>
                             <h3 className="dawn-mono dawn-label">clearance & certs</h3>
-                            <dl className="dawn-rows">
+                            <dl className="dawn-rows" data-reveal="rise">
                                 {CERTS.map(([k, v]) => <div key={k}><dt className="dawn-mono">{k}</dt><dd>{v}</dd></div>)}
                             </dl>
                         </div>
                     </div>
                 </section>
 
-                <section id="contact" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
-                    <div className="dawn-glass dawn-panel dawn-contact dawn-glow">
-                        <p className="dawn-mono dawn-kicker">05 / contact</p>
+                <section id="contact" data-reveal="line" aria-labelledby="contact-title" className="dawn-wrap dawn-section">
+                    <div className="dawn-glass dawn-panel dawn-contact dawn-glow" data-reveal="dots">
+                        <Scramble className="dawn-mono dawn-kicker" text="05 / contact" />
                         <h2 id="contact-title">Open to new opportunities.</h2>
                         <p className="dawn-soft dawn-contact-lede">I'm open to full-time software engineering roles anywhere: remote, on-site in the Huntsville area, or wherever the right team is. I work mostly in C++ and Rust. Reach out and let's talk.</p>
                         <div className="dawn-links dawn-mono">

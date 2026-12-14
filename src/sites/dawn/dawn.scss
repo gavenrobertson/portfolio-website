@@ -205,6 +205,8 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     font-size: 14px;
 }
 .dawn .dawn-navlink {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -213,12 +215,48 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     color: #E4E8F5;
     text-shadow: 0 1px 8px rgba(9, 12, 24, .8);
     text-decoration: none;
-    transition: background .2s, color .2s, box-shadow .2s;
+    transition: background .2s, color .3s, box-shadow .2s;
     &:hover, &:focus-visible {
         color: #fff;
-        background: rgba(255, 255, 255, .09);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+        background: rgba(255, 255, 255, .07);
     }
+    &[aria-current] { color: #fff; background: none; }
+}
+// Slides under the link for the section on screen, in the scene's colours,
+// with a faint dot grid like the scenes and a row of pixels underneath.
+.dawn-nav-pill {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: var(--w, 0);
+    border-radius: 999px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #{glow(b, 30)} .9px, transparent 1.3px) 0 0 / 5px 5px,
+        linear-gradient(180deg, #{glow(a, 30)}, #{glow(a, 12)});
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px #{glow(a, 38)}, 0 0 22px -4px #{glow(a, 55)};
+    opacity: 0;
+    transform: translateX(var(--x, 0)) scale(.92);
+    transition: transform .55s cubic-bezier(.2, .9, .25, 1.12), width .55s cubic-bezier(.2, .9, .25, 1.12), opacity .3s, background 1.6s, box-shadow 1.6s;
+    &.is-on { opacity: 1; transform: translateX(var(--x, 0)); }
+    &.is-jump { transition: opacity .3s, transform .3s, background 1.6s, box-shadow 1.6s; }
+    &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -1px;
+        width: 14px;
+        height: 2px;
+        margin-left: -7px;
+        background: repeating-linear-gradient(90deg, var(--glow-b) 0 2px, transparent 2px 4px);
+        filter: drop-shadow(0 0 3px var(--glow-b));
+    }
+}
+.dawn .dawn-btn--sm[aria-current] {
+    border-color: var(--glow-b);
+    box-shadow: 0 0 0 1px #{glow(b, 40)}, 0 0 24px -4px #{glow(b, 60)};
 }
 
 // Phone menu: the links, then the scene picker.
@@ -267,6 +305,18 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
         text-decoration: none;
         .dawn & { color: $ink; }
         &:hover, &:focus-visible { background: rgba(255, 255, 255, .07); }
+        // The section on screen: in the scene's gold, after a small pixel.
+        .dawn &[aria-current] { color: var(--glow-b); }
+        &[aria-current]::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-right: 12px;
+            vertical-align: middle;
+            background: var(--glow-b);
+            box-shadow: 0 0 10px var(--glow-b);
+        }
     }
     .dawn-btn { justify-content: center; margin: 8px 4px 4px; }
 }
@@ -490,6 +540,8 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
         height: 1px;
         background: linear-gradient(90deg, transparent, #{glow(a, 70)} 30%, #{glow(b, 70)} 70%, transparent);
         box-shadow: 0 0 18px #{glow(a, 60)};
+        transform-origin: 30% 50%;
+        transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), opacity 1.2s;
     }
 }
 .dawn-head {
@@ -882,16 +934,82 @@ $duck: #F3D54E;
     .dawn-wf, .dawn-kit { grid-template-columns: 1fr; gap: 32px; }
 }
 
+
+// ---------- scroll motion (DawnSite adds .has-reveal once it's watching)
+// Scroll progress: a row of pixels across the top of the window that fills in
+// the scene's colours as the page goes by.
+.dawn-progress {
+    position: fixed;
+    z-index: 31;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--glow-a) 0 3px, transparent 3px 5px);
+    filter: drop-shadow(0 0 4px #{glow(a, 80)});
+    clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0);
+    opacity: .9;
+}
+
+// Entrances. "dots": the element resolves out of the dawn dot grid, the dots
+// swelling in steps until they close up, while it rises into place. "rise":
+// a fade and a short lift, for rows inside a panel. "line": a section's
+// horizon line draws out from the left. --i staggers siblings.
+@property --dot { syntax: '<length>'; inherits: false; initial-value: 6px; }
+.has-reveal [data-reveal="dots"]:not(.is-in),
+.has-reveal [data-reveal="rise"]:not(.is-in) { opacity: 0; }
+.has-reveal [data-reveal="dots"].is-in {
+    animation:
+        dawn-dots .72s steps(7, end) backwards,
+        dawn-rise .9s cubic-bezier(.2, .8, .2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+}
+.has-reveal [data-reveal="rise"].is-in {
+    animation: dawn-rise .8s cubic-bezier(.2, .8, .2, 1) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 70ms);
+}
+.has-reveal [data-reveal="line"]:not(.is-in)::before { transform: scaleX(0); opacity: 0; }
+@keyframes dawn-dots {
+    from { --dot: 0px; }
+    to { --dot: 6px; }
+}
+// The mask only while the dots play; DawnSite drops it (.is-done) once they
+// close up, so it never clips a panel's glow afterwards.
+.has-reveal [data-reveal="dots"].is-in:not(.is-done) {
+    -webkit-mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px));
+    mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px));
+    -webkit-mask-size: 8px 8px;
+    mask-size: 8px 8px;
+}
+@keyframes dawn-rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: none; }
+}
+.dawn-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dawn-aura::before, .dawn-aura::after { animation: none; }
     .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
     .dawn-menu-panel { animation: none; }
     .dawn-open span { animation: none; }
     .dawn-open, .dawn-open svg { transition: none; }
+    .dawn-nav-pill, .dawn-section::before { transition: opacity .2s; }
+    .dawn-progress { display: none; }
 }
 
 @media print {
+    .dawn-progress, .dawn-nav-pill,
     .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes, .dawn-burger, .dawn-menu { display: none; }
+    .has-reveal [data-reveal] { opacity: 1 !important; animation: none !important; }
+    .has-reveal [data-reveal]::before { transform: none !important; opacity: 1 !important; }
     .dawn-hero-in { padding-top: 32px; }
     .dawn-header { position: static; }
     .dawn { background: #fff; color: #000; }
