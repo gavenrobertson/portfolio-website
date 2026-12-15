@@ -19,9 +19,33 @@ const FACTS = [
     ['studying', 'M.S. Computer Science, ASU'],
 ];
 
-// Most relevant first: C++ and Rust, then the full-stack apps.
+// Newest first, then C++ and Rust, then the full-stack apps.
 // Projects from private repositories have no source link.
 const WORK = [
+    {
+        id: 'tessera',
+        tag: 'Open source · C++20',
+        status: 'Live',
+        tone: 'blue',
+        title: 'Tessera',
+        text: 'A C++20 library and CLI for Cursor on Target, the XML that ATAK and TAK Server share for every position and alert. It parses, validates and writes CoT, sends it over multicast or mutual TLS, is fuzzed and sanitized in CI, and runs in the browser as WebAssembly.',
+        stack: ['C++20', 'CMake', 'OpenSSL', 'WebAssembly'],
+        shot: shots.tessera,
+        alt: 'The Tessera project page: "Check every tablet." beside friend, hostile, neutral and unknown symbol frames',
+        links: [['Live', 'https://tessera.gaven-robertson.workers.dev'], ['Source', 'https://github.com/gavenrobertson/Tessera']],
+    },
+    {
+        id: 'cosmoscope',
+        tag: '3D · Web',
+        status: 'In development',
+        tone: 'pink',
+        title: 'Cosmoscope',
+        text: "The solar system in real-time 3D, with every planet where it is this second. Distance and light time tick live, a time ruler scrubs the planets along their orbits, and each planet wears NASA textures on its real IAU pole.",
+        stack: ['React', 'Three.js', 'TypeScript', 'Cloudflare'],
+        shot: shots.cosmoscope,
+        alt: 'Cosmoscope showing the inner planets around the Sun, Mars selected 97.4 million miles from Earth, and a large UTC clock',
+        links: [['Source', 'https://github.com/gavenrobertson/Cosmoscope']],
+    },
     {
         id: 'avaldur',
         tag: 'Game engine · C++20',
