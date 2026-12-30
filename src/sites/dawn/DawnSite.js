@@ -19,7 +19,7 @@ const FACTS = [
     ['studying', 'M.S. Computer Science, ASU'],
 ];
 
-// Newest first, then C++ and Rust, then the full-stack apps.
+// Newest first, then C++ and Rust, then the full-stack apps; Dragon Warriors sits in the middle.
 // Projects from private repositories have no source link.
 const WORK = [
     {
@@ -81,6 +81,18 @@ const WORK = [
         shot: shots.avaldur,
         alt: 'Pixel art from Avaldur',
         pixelated: true,
+    },
+    {
+        id: 'dragon-warriors',
+        tag: 'Guild hub · Full stack',
+        status: 'Live',
+        tone: 'blue',
+        title: 'Dragon Warriors',
+        text: 'A guild site for Dragon Warriors on WoW Forever. Members sign in with Battle.net, rosters and characters sync from the Blizzard API on a schedule, and it runs raid signups, loot priority, a best-in-slot planner and 3D character models, with every permission checked on the server.',
+        stack: ['Next.js', 'TypeScript', 'Cloudflare D1', 'Blizzard API'],
+        shot: shots.dragonWarriors,
+        alt: 'Dragon Warriors home page: the guild crest, "Raids open December 9" with a countdown, and raid readiness for Onyxia\'s Lair, Hyjal Summit and Barrow Deeps',
+        links: [['Live', 'https://dragonwarriors.app'], ['Source', 'https://github.com/gavenrobertson/WoWDragonWarriors']],
     },
     {
         id: 'linewise',
