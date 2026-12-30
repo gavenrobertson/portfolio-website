@@ -4,9 +4,11 @@
 import avaldur from './avaldur.png';
 import bankwise from './bankwise.webp';
 import cosmoscope from './cosmoscope.webp';
+import frontendSugar from './frontend-sugar.webp';
 import linewise from './linewise.webp';
 import meal from './meal.webp';
 import skillIssue from './skill-issue.webp';
+import stillInBook from './still-in-book.webp';
 import tessera from './tessera.webp';
 
-export const shots = { avaldur, bankwise, cosmoscope, linewise, meal, skillIssue, tessera };
+export const shots = { avaldur, bankwise, cosmoscope, frontendSugar, linewise, meal, skillIssue, stillInBook, tessera };

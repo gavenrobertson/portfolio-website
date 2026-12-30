@@ -23,6 +23,30 @@ const FACTS = [
 // Projects from private repositories have no source link.
 const WORK = [
     {
+        id: 'still-in-book',
+        tag: 'Chess · Full stack',
+        status: 'Live',
+        tone: 'pink',
+        title: 'Still in Book',
+        text: 'A chess openings site: play moves on a board and it names the opening as you go, across 103 openings and 3,865 named lines. Filter every line, watch any of them play itself, then practice from memory, with optional accounts that sync across devices.',
+        stack: ['Astro', 'TypeScript', 'chess.js', 'Cloudflare D1'],
+        shot: shots.stillInBook,
+        alt: 'Still in Book: "How long can you stay in book?" beside a chess board and the first moves in the book',
+        links: [['Live', 'https://still-in-book.gaven-robertson.workers.dev'], ['Source', 'https://github.com/gavenrobertson/Still_In_Book']],
+    },
+    {
+        id: 'frontend-sugar',
+        tag: 'Developer tool · Web',
+        status: 'Live',
+        tone: 'blue',
+        title: 'Frontend Sugar',
+        text: 'A searchable library of 270 UI and web tricks, each in three designs with a live demo, adjustable values and code to copy. AI coding agents can read it too, and use it to judge which tricks a site actually needs.',
+        stack: ['HTML', 'CSS', 'JavaScript', 'Cloudflare'],
+        shot: shots.frontendSugar,
+        alt: 'Frontend Sugar: categories down the side and live demos of UI tricks such as an origin-aware menu and a number odometer',
+        links: [['Live', 'https://frontend-sugar.gaven-robertson.workers.dev']],
+    },
+    {
         id: 'tessera',
         tag: 'Open source · C++20',
         status: 'Live',
