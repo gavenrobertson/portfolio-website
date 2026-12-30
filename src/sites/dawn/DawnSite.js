@@ -40,7 +40,7 @@ const WORK = [
         status: 'Live',
         tone: 'blue',
         title: 'Frontend Sugar',
-        text: 'A searchable library of 270 UI and web tricks, each in three designs with a live demo, adjustable values and code to copy. AI coding agents can read it too, and use it to judge which tricks a site actually needs.',
+        text: 'A searchable, growing library of UI and web tricks, each in three designs with a live demo, adjustable values and code to copy. AI coding agents can read it too, and use it to judge which tricks a site actually needs.',
         stack: ['HTML', 'CSS', 'JavaScript', 'Cloudflare'],
         shot: shots.frontendSugar,
         alt: 'Frontend Sugar: categories down the side and live demos of UI tricks such as an origin-aware menu and a number odometer',
