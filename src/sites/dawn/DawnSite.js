@@ -581,34 +581,47 @@ export default function DawnSite() {
             <div ref={progressRef} className="dawn-progress" aria-hidden="true" />
 
             <header ref={header.ref} className={`dawn-header${header.scrolled ? ' is-scrolled' : ''}${header.open ? ' is-open' : ''}`}>
-                <div className="dawn-wrap dawn-header-in">
-                    <a href="#top" className="dawn-brand" aria-label="gavenrobertson.dev, back to top" onClick={close}>
-                        <span className="dawn-logo dawn-mono" aria-hidden="true">gavenrobertson<span>.dev</span></span>
-                    </a>
-                    <HeaderNav active={active} onPick={close} />
-                    <button type="button" className="dawn-burger" aria-expanded={header.open} aria-controls="dawn-menu"
-                        aria-label={header.open ? 'Close menu' : 'Open menu'} onClick={() => header.setOpen((o) => !o)}>
-                        <span /><span /><span />
-                    </button>
-                </div>
-                <div id="dawn-menu" className="dawn-wrap dawn-menu" hidden={!header.open}>
-                    <div className="dawn-menu-panel">
-                        <nav aria-label="Menu" className="dawn-menu-links">
-                            {NAV.map(([href, label]) => <a key={href} href={href} aria-current={active === href.slice(1) ? 'location' : undefined} onClick={close}>{label}</a>)}
-                            <a href="#contact" className="dawn-btn dawn-btn--solid" onClick={close}>Get in touch</a>
-                        </nav>
-                        <div className="dawn-menu-scenes" role="group" aria-labelledby="dawn-menu-bg">
-                            <p id="dawn-menu-bg" className="dawn-mono">background</p>
-                            <ul>
-                                {SCENES.map((s, i) => (
-                                    <li key={s.slug}>
-                                        <button type="button" aria-pressed={i === index} onClick={() => { pick(i); close(); }}>
+                <div className="dawn-scrim" aria-hidden="true" onClick={close} />
+                <div className="dawn-wrap">
+                    {/* On phones this is one glass pill that drops open into the menu. */}
+                    <div className="dawn-bar">
+                        <div className="dawn-header-in">
+                            <a href="#top" className="dawn-brand" aria-label="gavenrobertson.dev, back to top" onClick={close}>
+                                <span className="dawn-logo dawn-mono" aria-hidden="true">gavenrobertson<span>.dev</span></span>
+                            </a>
+                            <HeaderNav active={active} onPick={close} />
+                            <button type="button" className="dawn-burger dawn-mono" aria-expanded={header.open} aria-controls="dawn-menu"
+                                onClick={() => header.setOpen((o) => !o)}>
+                                {header.open ? 'close' : 'menu'}
+                                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </button>
+                        </div>
+                        <div id="dawn-menu" className="dawn-menu">
+                            <div className="dawn-menu-in">
+                                <nav aria-label="Menu" className="dawn-menu-links">
+                                    {NAV.map(([href, label]) => {
+                                        const here = active === href.slice(1);
+                                        return (
+                                            <a key={href} href={href} aria-current={here ? 'location' : undefined} onClick={close}>
+                                                {label}
+                                                {here && <span className="dawn-here dawn-mono" aria-hidden="true">you're here</span>}
+                                            </a>
+                                        );
+                                    })}
+                                </nav>
+                                <div className="dawn-menu-scenes" role="group" aria-labelledby="dawn-menu-bg">
+                                    <p id="dawn-menu-bg" className="dawn-mono">scene</p>
+                                    {SCENES.map((s, i) => (
+                                        <button key={s.slug} type="button" aria-label={s.name} aria-pressed={i === index} onClick={() => pick(i)}>
                                             <span className="dawn-swatch" style={{ '--a': s.glow[0], '--b': s.glow[1] }} aria-hidden="true" />
-                                            {s.name}
                                         </button>
-                                    </li>
-                                ))}
-                            </ul>
+                                    ))}
+                                </div>
+                                <a href="#contact" className="dawn-btn dawn-btn--solid" onClick={close}>
+                                    Get in touch
+                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

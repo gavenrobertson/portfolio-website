@@ -259,97 +259,122 @@ html[data-site='dawn'] { scroll-behavior: smooth; }
     box-shadow: 0 0 0 1px #{glow(b, 40)}, 0 0 24px -4px #{glow(b, 60)};
 }
 
-// Phone menu: the links, then the scene picker.
+// Phone menu ("pill drop"): on phones the brand and the menu button share one
+// glass pill, which grows downward into the links, the scene picker and the
+// contact button. Wider screens never show the button or the menu.
+.dawn-burger, .dawn-menu, .dawn-scrim { display: none; }
 .dawn-burger {
-    display: none;
-    place-content: center;
-    gap: 5px;
-    width: 50px;
-    height: 50px;
-    padding: 0;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 14px;
+    border: 0;
     border-radius: 999px;
-    @include clear-glass;
+    background: rgba(255, 255, 255, .07);
     color: $ink;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    span {
+    transition: background .2s;
+    &:hover, &[aria-expanded='true'] { background: rgba(255, 255, 255, .13); }
+    svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+    }
+    &[aria-expanded='true'] svg { transform: rotate(180deg); }
+}
+// Dims the page while the menu is open; a tap on it closes the menu.
+.dawn-scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 15, .5);
+    opacity: 0;
+    transition: opacity .3s, visibility 0s .3s;
+    visibility: hidden;
+    pointer-events: auto;
+    .is-open > & { opacity: 1; visibility: visible; transition: opacity .3s; }
+}
+// Closed, the menu has no height and is hidden from screen readers and Tab.
+.dawn-menu {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), visibility 0s .4s;
+    .is-open & { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
+}
+.dawn-menu-in {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 2px;
+    // A thin line in the scene's colours under the brand row.
+    &::before {
+        content: "";
         display: block;
-        width: 18px;
-        height: 2px;
-        border-radius: 2px;
-        background: currentColor;
-        transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s;
+        height: 1px;
+        margin: 4px 12px 6px;
+        background: linear-gradient(90deg, transparent, var(--glow-a), var(--glow-b), transparent);
+        opacity: .6;
     }
-    &[aria-expanded='true'] {
-        span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        span:nth-child(2) { opacity: 0; }
-        span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-    }
+    .dawn & > .dawn-btn { display: flex; justify-content: center; margin: 10px 2px 2px; font-size: 15px; }
+    > .dawn-btn svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 }
-.dawn-menu { margin-top: 10px; pointer-events: auto; }
-.dawn-menu-panel {
-    --tint: .78;
-    padding: 10px;
-    border-radius: 24px;
-    @include clear-glass;
-    animation: dawn-menu-in .28s cubic-bezier(.2, .8, .2, 1);
-}
-@keyframes dawn-menu-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
 .dawn-menu-links {
     display: grid;
-    a:not(.dawn-btn) {
-        padding: 12px 14px;
-        border-radius: 14px;
-        font-size: 22px;
-        font-weight: 600;
-        letter-spacing: -.01em;
-        text-decoration: none;
-        .dawn & { color: $ink; }
-        &:hover, &:focus-visible { background: rgba(255, 255, 255, .07); }
-        // The section on screen: in the scene's gold, after a small pixel.
-        .dawn &[aria-current] { color: var(--glow-b); }
-        &[aria-current]::before {
-            content: "";
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            margin-right: 12px;
-            vertical-align: middle;
-            background: var(--glow-b);
-            box-shadow: 0 0 10px var(--glow-b);
-        }
-    }
-    .dawn-btn { justify-content: center; margin: 8px 4px 4px; }
-}
-.dawn-menu-scenes {
-    margin-top: 10px;
-    padding: 14px 4px 4px;
-    border-top: 1px solid rgba(255, 255, 255, .08);
-    p { margin: 0 10px 10px; font-size: 12px; color: var(--glow-b); }
-    ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
-    button {
+    a {
         display: flex;
         align-items: center;
-        gap: 10px;
-        width: 100%;
-        min-height: 44px;
+        justify-content: space-between;
+        min-height: 52px;
         padding: 0 12px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, .08);
-        background: rgba(255, 255, 255, .04);
-        color: #E4E8F5;
-        font: 500 13px 'Geist Mono', ui-monospace, monospace;
-        text-align: left;
+        border-radius: 14px;
+        font-size: 19px;
+        font-weight: 600;
+        text-decoration: none;
+        .dawn & { color: $soft; }
+        &:hover, &:focus-visible { background: rgba(255, 255, 255, .07); }
+        .dawn &[aria-current] { color: #fff; }
+    }
+}
+.dawn-here {
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--glow-b);
+    background: #{glow(b, 20)};
+}
+.dawn-menu-scenes {
+    display: flex;
+    align-items: center;
+    margin: 8px 4px 0;
+    padding: 8px 2px 0;
+    border-top: 1px solid rgba(190, 198, 226, .12);
+    p { flex: 1; margin: 0 0 0 6px; font-size: 12px; color: $blue; }
+    // Too narrow for the label and seven swatches: keep the swatches.
+    @media (max-width: 359px) { p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } justify-content: space-between; }
+    button {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
         cursor: pointer;
-        &[aria-pressed='true'] { border-color: #{glow(b, 60)}; background: #{glow(a, 16)}; color: #fff; }
     }
 }
 .dawn-swatch {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--b), var(--a));
-    box-shadow: 0 0 10px var(--a);
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, var(--a), var(--b));
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: width .2s, height .2s, outline-color .2s;
+    [aria-pressed='true'] > & { width: 22px; height: 22px; border-radius: 6px; outline-color: var(--b); }
 }
 
 // ---------- buttons
@@ -1013,7 +1038,29 @@ $duck: #F3D54E;
     .dawn-logo { font-size: 14px; }
     // The links and the scene picker move into the menu.
     .dawn-nav, .dawn-scenes, .dawn .dawn-arrow { display: none; }
-    .dawn-burger { display: grid; }
+    // One glass pill: the brand and the menu button, and the menu below them.
+    .dawn-bar {
+        position: relative;
+        pointer-events: auto;
+        padding: 6px;
+        border-radius: 26px;
+        @include clear-glass;
+        .is-open & { --tint: .92; }
+    }
+    .dawn .dawn-brand {
+        min-height: 42px;
+        padding: 0 14px;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        &::before { display: none; }
+    }
+    .dawn-burger { display: flex; }
+    .dawn-menu, .dawn-scrim { display: grid; }
+    .dawn-bar .dawn-header-in { gap: 4px; }
+    @media (max-width: 359px) { .dawn .dawn-brand { padding: 0 8px; } .dawn-burger { padding: 0 10px; } }
     .dawn-band-layer { --ax: var(--ax-sm); }
     .dawn-hero { --band: 52svh; --start: .56; }
     .dawn-hero-in { padding-bottom: 56px; }
@@ -1141,8 +1188,8 @@ $duck: #F3D54E;
 
 @media (prefers-reduced-motion: reduce) {
     .dawn-aura::before, .dawn-aura::after { animation: none; }
-    .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger span { transition: none; }
-    .dawn-menu-panel { animation: none; }
+    .dawn .dawn-arrow, .dawn .dawn-arrow svg, .dawn-header, .dawn-burger svg, .dawn-swatch { transition: none; }
+    .dawn-menu, .is-open .dawn-menu, .dawn-scrim, .is-open > .dawn-scrim { transition: none; }
     .dawn-open span { animation: none; }
     .dawn-open, .dawn-open svg { transition: none; }
     .dawn-nav-pill, .dawn-section::before { transition: opacity .2s; }
@@ -1153,7 +1200,7 @@ $duck: #F3D54E;
 
 @media print {
     .dawn-progress, .dawn-nav-pill,
-    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes, .dawn-burger, .dawn-menu { display: none; }
+    .dawn-band, .dawn-aura, .dawn-arrow, .dawn-scenes, .dawn-burger, .dawn-menu, .dawn-scrim { display: none !important; }
     [data-motion] [data-reveal] { opacity: 1 !important; animation: none !important; }
     [data-motion] [data-reveal]::before { transform: none !important; opacity: 1 !important; }
     .dawn-hero-in { padding-top: 32px; }
